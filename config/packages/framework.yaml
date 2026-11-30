@@ -1,0 +1,23 @@
+framework:
+    secret: '%env(APP_SECRET)%'
+    session: false
+    http_method_override: false
+    handle_all_throwables: true
+    trusted_proxies: '%env(default::TRUSTED_PROXIES)%'
+    trusted_headers: ['x-forwarded-for', 'x-forwarded-proto', 'x-forwarded-host', 'x-forwarded-port']
+
+    http_client:
+        scoped_clients:
+            ovh.client:
+                base_uri: '%env(OVH_AI_BASE_URL)%/'
+                timeout: 120
+                max_duration: 900
+            paddle.client:
+                base_uri: '%env(PADDLE_API_BASE)%'
+                timeout: 20
+                headers:
+                    Paddle-Version: '1'
+
+when@test:
+    framework:
+        test: true

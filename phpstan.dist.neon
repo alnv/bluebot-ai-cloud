@@ -1,0 +1,12 @@
+parameters:
+    level: 8
+    rememberPossiblyImpureFunctionValues: false
+    paths:
+        - src
+        - tests
+    excludePaths:
+        - tests/bootstrap.php
+    symfony:
+        containerXmlPath: var/cache/test/App_KernelTestDebugContainer.xml
+    doctrine:
+        objectManagerLoader: tests/object-manager.php

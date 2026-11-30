@@ -1,0 +1,8 @@
+imports:
+    - { resource: '../openapi/bluebot.yaml' }
+
+nelmio_api_doc:
+    areas:
+        default:
+            # The specification is maintained explicitly in config/openapi/bluebot.yaml.
+            path_patterns: ['^/__no_auto_routes__']

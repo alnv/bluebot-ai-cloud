@@ -1,0 +1,92 @@
+# Business configuration of the proxy. Prices are strings (BCMath) – never floats.
+parameters:
+    app.name: '%env(APP_NAME)%'
+    app.public_url: '%env(APP_PUBLIC_URL)%'
+    app.mail_from: '%env(MAIL_FROM)%'
+    app.max_body_bytes: 4194304           # 4 MiB request body limit
+    app.admin_token: '%env(ADMIN_API_TOKEN)%'
+    app.encryption_key: '%env(APP_ENCRYPTION_KEY)%'
+    app.legal:
+        terms_version: '2026-11'
+        privacy_version: '2026-11'
+
+    app.ovh:
+        base_url: '%env(OVH_AI_BASE_URL)%'
+        access_token: '%env(OVH_AI_ENDPOINTS_ACCESS_TOKEN)%'
+        read_timeout: 120                # seconds of inactivity (connect + between chunks)
+        connect_retries: 2
+
+    app.pricing:
+        currency: EUR
+        markup_factor: '1.5'             # sell price = purchase price × 1.5
+
+    app.models:
+        gpt-oss-120b:
+            upstream: 'gpt-oss-120b'
+            wallet: text
+            cost_input_per_1m: '0.08'    # OVH purchase price (net, EUR per 1M tokens) – verify before go-live
+            cost_output_per_1m: '0.40'
+            # markup_factor: '1.5'       # optional per-model override
+            default_max_tokens: 4096
+            max_max_tokens: 32768
+            global_rpm: 380
+            owned_by: 'openai'
+        Qwen3-Embedding-8B:
+            upstream: 'Qwen3-Embedding-8B'
+            wallet: embedding
+            cost_input_per_1m: '0.10'
+            cost_output_per_1m: '0'
+            global_rpm: 380
+            owned_by: 'qwen'
+
+    app.credits:
+        expiry_months: 12
+        expiry_reminder_days: [30, 7]
+        reservation_ttl_seconds: 900     # orphaned reservations are released after this
+        chars_per_token_estimate: 3      # conservative estimate (fewer chars per token = more tokens)
+
+    app.paddle:
+        environment: '%env(PADDLE_ENVIRONMENT)%'   # sandbox | production
+        api_key: '%env(PADDLE_API_KEY)%'
+        client_token: '%env(PADDLE_CLIENT_TOKEN)%'
+        webhook_secret: '%env(PADDLE_WEBHOOK_SECRET)%'
+        webhook_tolerance_seconds: 300
+        checkout_url: '%env(PADDLE_CHECKOUT_URL)%'
+        prices_include_tax: false        # packages are net prices, Paddle adds VAT
+        packages:                        # credit value = nominal value
+            text_10:       { wallet: text,      amount_eur: '10',  price_id: '%env(PADDLE_PRICE_TEXT_10)%' }
+            text_25:       { wallet: text,      amount_eur: '25',  price_id: '%env(PADDLE_PRICE_TEXT_25)%' }
+            text_50:       { wallet: text,      amount_eur: '50',  price_id: '%env(PADDLE_PRICE_TEXT_50)%' }
+            text_100:      { wallet: text,      amount_eur: '100', price_id: '%env(PADDLE_PRICE_TEXT_100)%' }
+            embedding_10:  { wallet: embedding, amount_eur: '10',  price_id: '%env(PADDLE_PRICE_EMBEDDING_10)%' }
+            embedding_25:  { wallet: embedding, amount_eur: '25',  price_id: '%env(PADDLE_PRICE_EMBEDDING_25)%' }
+            embedding_50:  { wallet: embedding, amount_eur: '50',  price_id: '%env(PADDLE_PRICE_EMBEDDING_50)%' }
+            embedding_100: { wallet: embedding, amount_eur: '100', price_id: '%env(PADDLE_PRICE_EMBEDDING_100)%' }
+
+    app.registration:
+        enabled: true
+        verification_ttl_hours: 24
+        recover_ttl_hours: 1
+        delete_unverified_after_days: 7
+        blocked_email_domains_file: '%kernel.project_dir%/config/disposable_domains.txt'
+
+    app.notifications:
+        default_threshold_percent: 80
+        notify_on_zero: true
+
+    app.retention:
+        usage_records_days: 730          # usage metadata retention
+
+    app.rate_limits:
+        api_key_per_minute: 60
+        register_per_ip_per_hour: 5
+        register_per_domain_per_hour: 20
+        email_actions_per_hour: 3        # resend / recover per e-mail
+
+when@test:
+    parameters:
+        app.rate_limits:
+            api_key_per_minute: 1000
+            register_per_ip_per_hour: 5          # tests use random client IPs, see ApiTestCase
+            register_per_domain_per_hour: 1000
+            email_actions_per_hour: 3

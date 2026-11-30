@@ -1,0 +1,29 @@
+security:
+    providers:
+        api_key:
+            id: App\Security\ApiKeyUserProvider
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler(/|$)|(_wdt|assets|build)/)
+            security: false
+        public:
+            # unauthenticated endpoints: health, docs, registration, recovery, webhooks, checkout page
+            pattern: ^/(health|docs|checkout|webhooks/|api/v1/(register|recover)(/|$))
+            security: false
+        admin:
+            pattern: ^/admin/
+            stateless: true
+            provider: api_key
+            custom_authenticators: [App\Security\AdminTokenAuthenticator]
+            entry_point: App\Security\AdminTokenAuthenticator
+        api:
+            pattern: ^/(v1|api/v1)/
+            stateless: true
+            provider: api_key
+            custom_authenticators: [App\Security\ApiKeyAuthenticator]
+            entry_point: App\Security\ApiKeyAuthenticator
+
+    access_control:
+        - { path: ^/admin/, roles: ROLE_ADMIN }
+        - { path: ^/(v1|api/v1)/, roles: ROLE_CUSTOMER }

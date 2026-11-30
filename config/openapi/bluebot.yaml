@@ -1,0 +1,345 @@
+nelmio_api_doc:
+    documentation:
+        openapi: 3.0.3
+        info:
+            title: bluebot AI Cloud API
+            version: 1.0.0
+            description: |
+                OpenAI-compatible proxy for OVHcloud AI Endpoints (gpt-oss-120b, Qwen3-Embedding-8B) with prepaid credit.
+
+                * Authentication: `Authorization: Bearer sk_live_…` (customer API key) or the admin token for `/admin/v1`.
+                * Money: decimal strings in EUR with 6 decimals (micro-credits); `*_micro` fields are integers (1 EUR = 1,000,000).
+                * Errors: OpenAI format below `/v1`, RFC 7807 (`application/problem+json`) everywhere else.
+                * Data protection: requests are processed by OVHcloud AI Endpoints (EU). Prompts and completions are not stored.
+                * Prices are net (excl. VAT). Paddle.com is merchant of record for top-ups.
+        servers:
+            - { url: 'http://localhost:8010', description: Local development }
+            - { url: 'https://api.bluebot.de', description: Production }
+        tags:
+            - { name: OpenAI-compatible }
+            - { name: Registration }
+            - { name: Account }
+            - { name: Keys }
+            - { name: Wallets }
+            - { name: Usage }
+            - { name: Top-ups }
+            - { name: Notifications }
+            - { name: Admin }
+            - { name: Webhooks }
+            - { name: System }
+        security:
+            - ApiKey: []
+        paths:
+            /v1/models:
+                get:
+                    tags: [OpenAI-compatible]
+                    summary: List models incl. sell prices
+                    responses:
+                        '200': { description: Model list, content: { application/json: { schema: { $ref: '#/components/schemas/ModelList' } } } }
+                        '401': { $ref: '#/components/responses/OpenAiError' }
+            /v1/chat/completions:
+                post:
+                    tags: [OpenAI-compatible]
+                    summary: Chat completion (gpt-oss-120b), billed from the text wallet
+                    description: |
+                        Request/response format of the OpenAI Chat Completions API. `stream: true` returns Server-Sent Events.
+                        If `max_tokens`/`max_completion_tokens` is omitted, the configured default (4096) is enforced.
+                        The maximum cost is reserved before the request; the actual cost (from upstream `usage`) is booked afterwards.
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    required: [model, messages]
+                                    properties:
+                                        model: { type: string, example: gpt-oss-120b }
+                                        messages: { type: array, items: { type: object } }
+                                        max_tokens: { type: integer, minimum: 1, maximum: 32768 }
+                                        stream: { type: boolean }
+                                        stream_options: { type: object, properties: { include_usage: { type: boolean } } }
+                                    additionalProperties: true
+                    responses:
+                        '200':
+                            description: Completion (JSON) or SSE stream
+                            headers: { X-Credits-Remaining: { description: 'Available credit in EUR after this request (streams: after reservation)', schema: { type: string } }, X-Request-Id: { schema: { type: string } }, X-RateLimit-Remaining: { schema: { type: string } } }
+                            content:
+                                application/json: { schema: { type: object } }
+                                text/event-stream: { schema: { type: string } }
+                        '400': { $ref: '#/components/responses/OpenAiError' }
+                        '401': { $ref: '#/components/responses/OpenAiError' }
+                        '402': { $ref: '#/components/responses/OpenAiError' }
+                        '403': { $ref: '#/components/responses/OpenAiError' }
+                        '404': { $ref: '#/components/responses/OpenAiError' }
+                        '429': { $ref: '#/components/responses/OpenAiError' }
+                        '502': { $ref: '#/components/responses/OpenAiError' }
+                        '504': { $ref: '#/components/responses/OpenAiError' }
+            /v1/embeddings:
+                post:
+                    tags: [OpenAI-compatible]
+                    summary: Embeddings (Qwen3-Embedding-8B, batch input allowed), billed from the embedding wallet
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    required: [model, input]
+                                    properties:
+                                        model: { type: string, example: Qwen3-Embedding-8B }
+                                        input: { oneOf: [ { type: string }, { type: array, items: { type: string } } ] }
+                    responses:
+                        '200': { description: Embeddings, headers: { X-Credits-Remaining: { description: 'Available credit in EUR after this request (streams: after reservation)', schema: { type: string } }, X-Request-Id: { schema: { type: string } }, X-RateLimit-Remaining: { schema: { type: string } } }, content: { application/json: { schema: { type: object } } } }
+                        '402': { $ref: '#/components/responses/OpenAiError' }
+                        '429': { $ref: '#/components/responses/OpenAiError' }
+            /api/v1/register:
+                post:
+                    tags: [Registration]
+                    summary: Self-registration (double opt-in). Always answers 202 – no e-mail enumeration.
+                    security: []
+                    requestBody:
+                        required: true
+                        content:
+                            application/json:
+                                schema:
+                                    type: object
+                                    required: [email, customer_type, name, accept_terms, accept_privacy]
+                                    properties:
+                                        email: { type: string, format: email }
+                                        customer_type: { type: string, enum: [consumer, business] }
+                                        name: { type: string }
+                                        company_name: { type: string, description: Required for business }
+                                        vat_id: { type: string, example: DE123456789 }
+                                        billing_address: { $ref: '#/components/schemas/Address' }
+                                        accept_terms: { type: boolean }
+                                        accept_privacy: { type: boolean }
+                                        terms_version: { type: string, example: '2026-11' }
+                                        privacy_version: { type: string, example: '2026-11' }
+                    responses:
+                        '202': { $ref: '#/components/responses/Accepted' }
+                        '422': { $ref: '#/components/responses/Problem' }
+                        '429': { $ref: '#/components/responses/Problem' }
+            /api/v1/register/verify:
+                post:
+                    tags: [Registration]
+                    summary: Confirm the e-mail address – returns the first API key exactly once
+                    security: []
+                    requestBody: { required: true, content: { application/json: { schema: { type: object, required: [token], properties: { token: { type: string } } } } } }
+                    responses:
+                        '201': { description: Account active, content: { application/json: { schema: { type: object, properties: { status: { type: string }, customer: { $ref: '#/components/schemas/Customer' }, api_key: { $ref: '#/components/schemas/ApiKeyWithSecret' } } } } } }
+                        '400': { $ref: '#/components/responses/Problem' }
+            /api/v1/register/resend:
+                post:
+                    tags: [Registration]
+                    summary: Resend the confirmation e-mail (rate limited)
+                    security: []
+                    requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EmailOnly' } } } }
+                    responses: { '202': { $ref: '#/components/responses/Accepted' }, '429': { $ref: '#/components/responses/Problem' } }
+            /api/v1/recover:
+                post:
+                    tags: [Registration]
+                    summary: Request a new API key by e-mail (lost key). Existing keys stay valid.
+                    security: []
+                    requestBody: { required: true, content: { application/json: { schema: { $ref: '#/components/schemas/EmailOnly' } } } }
+                    responses: { '202': { $ref: '#/components/responses/Accepted' }, '429': { $ref: '#/components/responses/Problem' } }
+            /api/v1/recover/confirm:
+                post:
+                    tags: [Registration]
+                    summary: Create a new API key with the token from the recovery e-mail
+                    security: []
+                    requestBody: { required: true, content: { application/json: { schema: { type: object, required: [token], properties: { token: { type: string }, name: { type: string } } } } } }
+                    responses:
+                        '201': { description: New key, content: { application/json: { schema: { type: object, properties: { api_key: { $ref: '#/components/schemas/ApiKeyWithSecret' } } } } } }
+                        '400': { $ref: '#/components/responses/Problem' }
+            /api/v1/account:
+                get:
+                    tags: [Account]
+                    summary: Customer data (scope billing:read)
+                    responses: { '200': { description: Customer, content: { application/json: { schema: { $ref: '#/components/schemas/Customer' } } } } }
+                patch:
+                    tags: [Account]
+                    summary: Update customer data incl. company and VAT ID (scope billing:write)
+                    requestBody: { content: { application/json: { schema: { type: object, properties: { customer_type: { type: string, enum: [consumer, business] }, name: { type: string }, company_name: { type: string }, vat_id: { type: string }, billing_address: { $ref: '#/components/schemas/Address' } } } } } }
+                    responses: { '200': { description: Customer, content: { application/json: { schema: { $ref: '#/components/schemas/Customer' } } } }, '422': { $ref: '#/components/responses/Problem' } }
+                delete:
+                    tags: [Account]
+                    summary: Delete the account (GDPR). Requires {"confirm":true}; scopes billing:write + keys:manage.
+                    requestBody: { content: { application/json: { schema: { type: object, properties: { confirm: { type: boolean } } } } } }
+                    responses: { '202': { description: 'Deleted (personal data removed, bookings kept pseudonymized)' }, '400': { $ref: '#/components/responses/Problem' } }
+            /api/v1/keys:
+                get:
+                    tags: [Keys]
+                    summary: List API keys (scope keys:manage)
+                    responses: { '200': { description: Keys, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/ApiKey' } } } } } } } }
+                post:
+                    tags: [Keys]
+                    summary: Create an API key – the secret is returned once
+                    requestBody: { content: { application/json: { schema: { type: object, properties: { name: { type: string }, scopes: { type: array, items: { $ref: '#/components/schemas/Scope' } }, expires_at: { type: string, format: date-time } } } } } }
+                    responses: { '201': { description: Key, content: { application/json: { schema: { $ref: '#/components/schemas/ApiKeyWithSecret' } } } } }
+            /api/v1/keys/{id}:
+                delete:
+                    tags: [Keys]
+                    summary: Revoke a key
+                    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+                    responses: { '200': { description: Revoked key, content: { application/json: { schema: { $ref: '#/components/schemas/ApiKey' } } } }, '404': { $ref: '#/components/responses/Problem' } }
+            /api/v1/wallets:
+                get:
+                    tags: [Wallets]
+                    summary: Both wallets with balance, reserved and available amount
+                    responses: { '200': { description: Wallets, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Wallet' } } } } } } } }
+            /api/v1/wallets/{type}:
+                get:
+                    tags: [Wallets]
+                    summary: One wallet incl. credit lots and next expiry
+                    parameters: [ { name: type, in: path, required: true, schema: { type: string, enum: [text, embedding] } } ]
+                    responses: { '200': { description: Wallet, content: { application/json: { schema: { $ref: '#/components/schemas/Wallet' } } } } }
+            /api/v1/wallets/{type}/lots:
+                get:
+                    tags: [Wallets]
+                    summary: Credit lots with remaining amount and expiry (12 months after purchase)
+                    parameters: [ { name: type, in: path, required: true, schema: { type: string, enum: [text, embedding] } }, { name: include_empty, in: query, schema: { type: boolean } } ]
+                    responses: { '200': { description: Lots, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/CreditLot' } } } } } } } }
+            /api/v1/wallets/{type}/ledger:
+                get:
+                    tags: [Wallets]
+                    summary: Immutable booking journal (cursor pagination)
+                    parameters:
+                        - { name: type, in: path, required: true, schema: { type: string, enum: [text, embedding] } }
+                        - { name: from, in: query, schema: { type: string }, description: 'YYYY-MM-DD or RFC 3339' }
+                        - { name: to, in: query, schema: { type: string }, description: 'YYYY-MM-DD (inclusive) or RFC 3339' }
+                        - { name: type, in: query, schema: { type: string, enum: [topup, usage, refund, chargeback, chargeback_reverse, adjustment, expiry] } }
+                        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+                        - { name: starting_after, in: query, schema: { type: string }, description: 'Cursor (next_cursor of the previous page)' }
+                    responses: { '200': { description: Page, content: { application/json: { schema: { $ref: '#/components/schemas/LedgerPage' } } } } }
+            /api/v1/usage:
+                get:
+                    tags: [Usage]
+                    summary: Usage records or aggregates (group_by=day|model|api_key)
+                    parameters:
+                        - { name: from, in: query, schema: { type: string }, description: 'YYYY-MM-DD or RFC 3339' }
+                        - { name: to, in: query, schema: { type: string }, description: 'YYYY-MM-DD (inclusive) or RFC 3339' }
+                        - { name: model, in: query, schema: { type: string } }
+                        - { name: api_key_id, in: query, description: Comma-separated list, schema: { type: string } }
+                        - { name: group_by, in: query, schema: { type: string, enum: [day, model, api_key] } }
+                        - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
+                        - { name: starting_after, in: query, schema: { type: string }, description: 'Cursor (next_cursor of the previous page)' }
+                    responses: { '200': { description: Usage page or aggregate, content: { application/json: { schema: { type: object } } } } }
+            /api/v1/usage/{id}:
+                get:
+                    tags: [Usage]
+                    summary: Single usage record incl. price snapshot
+                    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+                    responses: { '200': { description: Record, content: { application/json: { schema: { $ref: '#/components/schemas/UsageRecord' } } } }, '404': { $ref: '#/components/responses/Problem' } }
+            /api/v1/topup-packages:
+                get:
+                    tags: [Top-ups]
+                    summary: Available packages (10/25/50/100 € per wallet, net)
+                    responses: { '200': { description: Packages, content: { application/json: { schema: { type: object } } } } }
+            /api/v1/topups:
+                get:
+                    tags: [Top-ups]
+                    summary: List top-ups
+                    parameters: [ { name: status, in: query, schema: { type: string, enum: [pending, completed, failed, refunded, partially_refunded] } }, { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }, { name: starting_after, in: query, schema: { type: string }, description: 'Cursor (next_cursor of the previous page)' } ]
+                    responses: { '200': { description: Page, content: { application/json: { schema: { type: object } } } } }
+                post:
+                    tags: [Top-ups]
+                    summary: Create a top-up – returns the Paddle checkout URL (scope billing:write, supports Idempotency-Key)
+                    parameters: [ { name: Idempotency-Key, in: header, schema: { type: string, maxLength: 255 } } ]
+                    requestBody: { required: true, content: { application/json: { schema: { type: object, required: [package_id], properties: { package_id: { type: string, example: text_25 }, wallet: { type: string, enum: [text, embedding] } } } } } }
+                    responses: { '201': { description: Top-up, content: { application/json: { schema: { $ref: '#/components/schemas/Topup' } } } }, '422': { $ref: '#/components/responses/Problem' }, '502': { $ref: '#/components/responses/Problem' } }
+            /api/v1/topups/{id}:
+                get:
+                    tags: [Top-ups]
+                    summary: Top-up status
+                    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+                    responses: { '200': { description: Top-up, content: { application/json: { schema: { $ref: '#/components/schemas/Topup' } } } } }
+            /api/v1/topups/{id}/invoice:
+                get:
+                    tags: [Top-ups]
+                    summary: Paddle invoice PDF link (valid for 1 hour)
+                    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+                    responses: { '200': { description: Invoice link }, '409': { $ref: '#/components/responses/Problem' } }
+            /api/v1/notification-settings:
+                get:
+                    tags: [Notifications]
+                    summary: Threshold, e-mail and webhook settings
+                    responses: { '200': { description: Settings } }
+                put:
+                    tags: [Notifications]
+                    summary: Update settings. A webhook secret is generated (and returned once) when a webhook URL is set.
+                    requestBody: { content: { application/json: { schema: { type: object, properties: { threshold_percent: { type: integer, minimum: 1, maximum: 99 }, notify_on_zero: { type: boolean }, email: { type: string, format: email, nullable: true }, webhook_url: { type: string, nullable: true }, webhook_secret: { type: string, minLength: 16 } } } } } }
+                    responses: { '200': { description: Settings } }
+            /api/v1/notification-settings/test:
+                post:
+                    tags: [Notifications]
+                    summary: Send a test notification (e-mail + webhook)
+                    responses: { '202': { description: Queued } }
+            /admin/v1/customers:
+                post:
+                    tags: [Admin]
+                    summary: Create an active customer (returns first API key)
+                    security: [ { AdminToken: [] } ]
+                    parameters: [ { name: Idempotency-Key, in: header, schema: { type: string, maxLength: 255 } } ]
+                    responses: { '201': { description: Created }, '409': { $ref: '#/components/responses/Problem' } }
+            /admin/v1/customers/{id}:
+                get:
+                    tags: [Admin]
+                    summary: Customer incl. wallets and keys
+                    security: [ { AdminToken: [] } ]
+                    parameters: [ { name: id, in: path, required: true, schema: { type: string } } ]
+                    responses: { '200': { description: Customer } }
+            /admin/v1/customers/{id}/adjustments:
+                post:
+                    tags: [Admin]
+                    summary: Manual credit (+) or debit (−) with reason (supports Idempotency-Key)
+                    security: [ { AdminToken: [] } ]
+                    parameters: [ { name: id, in: path, required: true, schema: { type: string } }, { name: Idempotency-Key, in: header, schema: { type: string, maxLength: 255 } } ]
+                    requestBody: { required: true, content: { application/json: { schema: { type: object, required: [wallet, amount, reason], properties: { wallet: { type: string, enum: [text, embedding] }, amount: { type: string, example: '-2.50' }, reason: { type: string } } } } } }
+                    responses: { '201': { description: Booked } }
+            /admin/v1/customers/{id}/suspend:
+                post: { tags: [Admin], summary: Suspend a customer, security: [ { AdminToken: [] } ], parameters: [ { name: id, in: path, required: true, schema: { type: string } } ], responses: { '200': { description: Customer } } }
+            /admin/v1/customers/{id}/unsuspend:
+                post: { tags: [Admin], summary: Unsuspend a customer, security: [ { AdminToken: [] } ], parameters: [ { name: id, in: path, required: true, schema: { type: string } } ], responses: { '200': { description: Customer } } }
+            /admin/v1/reports/margin:
+                get:
+                    tags: [Admin]
+                    summary: Revenue, purchase cost and margin per model/day/month
+                    security: [ { AdminToken: [] } ]
+                    parameters: [ { name: group_by, in: query, schema: { type: string, enum: [model, day, month] } }, { name: from, in: query, schema: { type: string }, description: 'YYYY-MM-DD or RFC 3339' }, { name: to, in: query, schema: { type: string }, description: 'YYYY-MM-DD (inclusive) or RFC 3339' } ]
+                    responses: { '200': { description: Report } }
+            /webhooks/paddle:
+                post:
+                    tags: [Webhooks]
+                    summary: Paddle Billing webhook (Paddle-Signature verified, idempotent via event_id)
+                    security: []
+                    responses: { '200': { description: Received }, '401': { $ref: '#/components/responses/Problem' } }
+            /health:
+                get:
+                    tags: [System]
+                    summary: Health check (database, cache; ?upstream=1 also checks OVH)
+                    security: []
+                    responses: { '200': { description: OK }, '503': { description: Degraded } }
+        components:
+            securitySchemes:
+                ApiKey: { type: http, scheme: bearer, description: 'Customer API key (sk_live_…)' }
+                AdminToken: { type: http, scheme: bearer, description: 'ADMIN_API_TOKEN' }
+            responses:
+                OpenAiError: { description: 'Error (OpenAI format)', content: { application/json: { schema: { $ref: '#/components/schemas/OpenAiError' } } } }
+                Problem: { description: 'Error (RFC 7807)', content: { application/problem+json: { schema: { $ref: '#/components/schemas/Problem' } } } }
+                Accepted: { description: Accepted, content: { application/json: { schema: { type: object, properties: { status: { type: string, example: accepted }, message: { type: string } } } } } }
+            schemas:
+                Money: { type: string, pattern: '^-?\d+\.\d{6}$', example: '24.999925' }
+                Scope: { type: string, enum: ['inference:text', 'inference:embedding', 'billing:read', 'billing:write', 'keys:manage'] }
+                OpenAiError: { type: object, properties: { error: { type: object, properties: { message: { type: string }, type: { type: string }, param: { type: string, nullable: true }, code: { type: string } } } } }
+                Problem: { type: object, properties: { type: { type: string }, title: { type: string }, status: { type: integer }, detail: { type: string }, code: { type: string }, violations: { type: object, additionalProperties: { type: array, items: { type: string } } } } }
+                EmailOnly: { type: object, required: [email], properties: { email: { type: string, format: email } } }
+                Address: { type: object, properties: { line1: { type: string }, line2: { type: string }, postal_code: { type: string }, city: { type: string }, region: { type: string }, country_code: { type: string, example: DE } } }
+                ModelList: { type: object, properties: { object: { type: string }, data: { type: array, items: { type: object, properties: { id: { type: string }, object: { type: string }, owned_by: { type: string }, wallet: { type: string }, pricing: { type: object, properties: { currency: { type: string }, unit: { type: string }, input: { type: string }, output: { type: string, nullable: true } } } } } } } }
+                Customer: { type: object, properties: { id: { type: string }, email: { type: string }, status: { type: string, enum: [pending, active, suspended, deleted] }, customer_type: { type: string }, name: { type: string }, company_name: { type: string, nullable: true }, vat_id: { type: string, nullable: true }, billing_address: { $ref: '#/components/schemas/Address' } } }
+                ApiKey: { type: object, properties: { id: { type: string }, name: { type: string }, prefix: { type: string }, scopes: { type: array, items: { $ref: '#/components/schemas/Scope' } }, created_at: { type: string, format: date-time }, expires_at: { type: string, nullable: true }, last_used_at: { type: string, nullable: true }, revoked_at: { type: string, nullable: true } } }
+                ApiKeyWithSecret: { allOf: [ { $ref: '#/components/schemas/ApiKey' }, { type: object, properties: { key: { type: string, example: 'sk_live_…' } } } ] }
+                Wallet: { type: object, properties: { type: { type: string }, currency: { type: string }, balance: { $ref: '#/components/schemas/Money' }, reserved: { $ref: '#/components/schemas/Money' }, available: { $ref: '#/components/schemas/Money' }, blocked: { type: boolean }, next_expiry: { type: object, nullable: true }, lots: { type: array, items: { $ref: '#/components/schemas/CreditLot' } } } }
+                CreditLot: { type: object, properties: { id: { type: string }, source: { type: string }, original_amount: { $ref: '#/components/schemas/Money' }, remaining_amount: { $ref: '#/components/schemas/Money' }, purchased_at: { type: string }, expires_at: { type: string } } }
+                LedgerPage: { type: object, properties: { data: { type: array, items: { type: object, properties: { id: { type: string }, type: { type: string }, amount: { $ref: '#/components/schemas/Money' }, balance_after: { $ref: '#/components/schemas/Money' }, reference: { type: object }, metadata: { type: object }, created_at: { type: string } } } }, has_more: { type: boolean }, next_cursor: { type: string, nullable: true } } }
+                UsageRecord: { type: object, properties: { id: { type: string }, model: { type: string }, wallet: { type: string }, status: { type: string }, stream: { type: boolean }, prompt_tokens: { type: integer }, completion_tokens: { type: integer }, usage_estimated: { type: boolean }, cost: { $ref: '#/components/schemas/Money' }, prices: { type: object }, request_id: { type: string }, latency_ms: { type: integer }, created_at: { type: string } } }
+                Topup: { type: object, properties: { id: { type: string }, status: { type: string }, wallet: { type: string }, package_id: { type: string }, amount: { $ref: '#/components/schemas/Money' }, checkout_url: { type: string, nullable: true }, created_at: { type: string } } }

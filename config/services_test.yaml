@@ -1,0 +1,13 @@
+services:
+    _defaults:
+        public: true
+
+    # Mocked upstreams (see tests/Support/MockHttp.php)
+    ovh.client:
+        class: Symfony\Component\HttpClient\MockHttpClient
+        arguments: [['App\Tests\Support\MockHttp', 'ovh'], 'https://oai.endpoints.kepler.ai.cloud.ovh.net/v1/']
+    paddle.client:
+        class: Symfony\Component\HttpClient\MockHttpClient
+        arguments: [['App\Tests\Support\MockHttp', 'paddle'], 'https://sandbox-api.paddle.com/']
+
+    test.messenger.transport.async: '@messenger.transport.async'

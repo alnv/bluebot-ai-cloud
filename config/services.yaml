@@ -1,0 +1,63 @@
+parameters:
+
+services:
+    _defaults:
+        autowire: true
+        autoconfigure: true
+        bind:
+            int $maxBodyBytes: '%app.max_body_bytes%'
+            array $ovhConfig: '%app.ovh%'
+            array $paddleConfig: '%app.paddle%'
+            array $creditsConfig: '%app.credits%'
+            array $registrationConfig: '%app.registration%'
+            array $notificationConfig: '%app.notifications%'
+            array $rateLimitConfig: '%app.rate_limits%'
+            array $retentionConfig: '%app.retention%'
+            array $legalConfig: '%app.legal%'
+            string $publicUrl: '%app.public_url%'
+            string $appName: '%app.name%'
+            string $mailFrom: '%app.mail_from%'
+            string $encryptionKey: '%app.encryption_key%'
+
+    App\:
+        resource: '../src/'
+        exclude:
+            - '../src/DependencyInjection/'
+            - '../src/Entity/'
+            - '../src/Kernel.php'
+            - '../src/Message/'
+            - '../src/Domain/'
+            - '../src/Http/ApiException.php'
+            - '../src/Service/**/Dto/'
+            - '../src/Service/Inference/ProxyContext.php'
+            - '../src/Service/Inference/StreamState.php'
+
+    # --- Domain services (pure PHP) ---
+    App\Domain\Pricing\ModelCatalog:
+        arguments: ['%app.models%', '%app.pricing%']
+    App\Domain\Pricing\CostCalculator: ~
+    App\Domain\Pricing\TokenEstimator:
+        arguments: ['@=parameter("app.credits")["chars_per_token_estimate"]']
+    App\Domain\Topup\TopupPackageCatalog:
+        arguments: ['@=parameter("app.paddle")["packages"]']
+    App\Domain\Wallet\FifoLotAllocator: ~
+    App\Domain\Wallet\ThresholdPolicy: ~
+
+    # --- Infrastructure ---
+    App\Infrastructure\Ovh\OvhClientInterface: '@App\Infrastructure\Ovh\HttpOvhClient'
+    App\Infrastructure\Ovh\HttpOvhClient:
+        arguments:
+            $httpClient: '@ovh.client'
+
+    App\Infrastructure\Paddle\PaddleClientInterface: '@App\Infrastructure\Paddle\HttpPaddleClient'
+    App\Infrastructure\Paddle\HttpPaddleClient:
+        arguments:
+            $httpClient: '@paddle.client'
+
+    app.rate_limiter.storage:
+        class: Symfony\Component\RateLimiter\Storage\CacheStorage
+        arguments: ['@cache.rate_limiter']
+
+    App\Service\RateLimit\RateLimitService:
+        arguments:
+            $storage: '@app.rate_limiter.storage'

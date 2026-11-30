@@ -1,0 +1,31 @@
+# Blocked disposable e-mail domains (one per line, subdomains are matched too).
+# Extend from e.g. https://github.com/disposable-email-domains/disposable-email-domains
+10minutemail.com
+20minutemail.com
+dispostable.com
+emailondeck.com
+fakeinbox.com
+getairmail.com
+getnada.com
+guerrillamail.com
+guerrillamail.de
+guerrillamailblock.com
+maildrop.cc
+mailinator.com
+mailnesia.com
+mintemail.com
+mohmal.com
+mytemp.email
+sharklasers.com
+spamgourmet.com
+temp-mail.org
+tempail.com
+tempmail.com
+tempmailo.com
+throwawaymail.com
+trashmail.com
+trashmail.de
+wegwerfmail.de
+wegwerfmail.net
+yopmail.com
+yopmail.fr

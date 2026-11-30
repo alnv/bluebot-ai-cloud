@@ -1,0 +1,15 @@
+framework:
+    cache:
+        prefix_seed: bluebot/ai-cloud
+        pools:
+            # Shared storage for rate limiters. Uses the database by default (works on every node).
+            # Production with Redis: adapter: cache.adapter.redis, provider: '%env(REDIS_URL)%'
+            cache.rate_limiter:
+                adapter: cache.adapter.doctrine_dbal
+
+when@test:
+    framework:
+        cache:
+            pools:
+                cache.rate_limiter:
+                    adapter: cache.adapter.filesystem
