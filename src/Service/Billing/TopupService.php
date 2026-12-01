@@ -51,7 +51,7 @@ final class TopupService
                 'wallet_type' => $package->wallet->value,
                 'package_id' => $package->id,
                 'topup_id' => $topup->id,
-            ], $this->paddleConfig['checkout_url']);
+            ], self::normalizeCheckoutUrl($this->paddleConfig['checkout_url']));
         } catch (PaddleApiException $e) {
             $this->billingLogger->error('Paddle transaction could not be created: {message}', ['message' => $e->getMessage(), 'customer_id' => $customer->id]);
             throw new ApiException(502, 'payment_provider_error', 'The payment provider is currently unavailable. Please retry later.');
@@ -63,6 +63,26 @@ final class TopupService
         $this->em->flush();
 
         return $topup;
+    }
+
+    /**
+     * Collapses duplicate slashes in the path: PADDLE_CHECKOUT_URL is usually "${APP_PUBLIC_URL}/checkout",
+     * and APP_PUBLIC_URL with a trailing slash would give "https://host//checkout" (404 after the payment link).
+     */
+    public static function normalizeCheckoutUrl(string $url): string
+    {
+        $url = trim($url);
+        if ('' === $url) {
+            return '';
+        }
+        $parts = parse_url($url);
+        if (false === $parts || !isset($parts['path'])) {
+            return $url;
+        }
+        $path = preg_replace('#/{2,}#', '/', $parts['path']) ?? $parts['path'];
+        $prefix = substr($url, 0, strpos($url, $parts['path'], isset($parts['host']) ? strpos($url, $parts['host']) : 0));
+
+        return $prefix.$path.substr($url, \strlen($prefix) + \strlen($parts['path']));
     }
 
     public function invoiceUrl(Topup $topup): string

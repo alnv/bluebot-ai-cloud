@@ -113,23 +113,32 @@ final class RegistrationTest extends ApiTestCase
         self::assertSame('invalid_token', $res['code']);
     }
 
-    public function testNoEmailEnumeration(): void
+    public function testRegisteringAnActiveAccountAnswersConflict(): void
     {
         $email = $this->email();
-        $first = $this->api('POST', '/api/v1/register', $this->payload($email));
+        $this->api('POST', '/api/v1/register', $this->payload($email));
         $this->api('POST', '/api/v1/register/verify', ['token' => $this->tokenFromLastMail()]);
         self::assertSame(201, $this->httpStatus());
 
-        // known address: same response, but the mail says "already registered" instead of a token
-        $second = $this->api('POST', '/api/v1/register', $this->payload($email));
-        self::assertSame(202, $this->httpStatus());
-        self::assertSame($first, $second, 'identical response for known and unknown addresses');
-        $mails = $this->sentEmails();
-        self::assertCount(1, $mails);
-        self::assertStringContainsString('bereits ein Konto', (string) $mails[0]->getTextBody());
+        // known active address: 409 so the client can offer recovery, no mail
+        $res = $this->api('POST', '/api/v1/register', $this->payload($email));
+        self::assertSame(409, $this->httpStatus());
+        self::assertSame('account_exists', $res['code']);
+        self::assertCount(0, $this->sentEmails());
 
-        $unknown = $this->api('POST', '/api/v1/register', $this->payload($this->email()));
-        self::assertSame($first, $unknown);
+        // recovery right away issues a new key
+        $this->api('POST', '/api/v1/recover', ['email' => $email]);
+        $key = $this->api('POST', '/api/v1/recover/confirm', ['token' => $this->tokenFromLastMail()]);
+        self::assertSame(201, $this->httpStatus());
+        self::assertNotEmpty($key['api_key']['key']);
+    }
+
+    public function testRecoverAndResendDoNotRevealRegisteredAddresses(): void
+    {
+        $email = $this->email();
+        $this->api('POST', '/api/v1/register', $this->payload($email));
+        $this->api('POST', '/api/v1/register/verify', ['token' => $this->tokenFromLastMail()]);
+        self::assertSame(201, $this->httpStatus());
 
         $r1 = $this->api('POST', '/api/v1/recover', ['email' => $email]);
         self::assertCount(1, $this->sentEmails(), 'recover mail for a known address');

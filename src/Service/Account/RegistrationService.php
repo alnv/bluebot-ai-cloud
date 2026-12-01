@@ -17,7 +17,11 @@ use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
 
 /**
- * Self-registration with double opt-in. Responses never reveal whether an e-mail address is registered.
+ * Self-registration with double opt-in.
+ *
+ * Registering an address that already belongs to an active account answers 409 "account_exists", so clients
+ * can offer account recovery right away (POST /api/v1/recover). Resend and recover still never reveal whether
+ * an address is registered; registration attempts stay rate limited per IP and per e-mail domain.
  */
 final class RegistrationService
 {
@@ -98,8 +102,11 @@ final class RegistrationService
 
             return;
         }
-        if (Customer::STATUS_DELETED !== $existing->status) {
-            $this->mailer->sendAlreadyRegistered($email);
+        if (Customer::STATUS_ACTIVE === $existing->status) {
+            throw ApiException::conflict('An account with this e-mail address already exists. Use account recovery (POST /api/v1/recover) to get a new API key.', 'account_exists');
+        }
+        if (Customer::STATUS_SUSPENDED === $existing->status) {
+            throw ApiException::forbidden('This account is suspended. Please contact support.', 'account_suspended');
         }
     }
 

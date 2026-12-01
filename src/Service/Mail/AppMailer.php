@@ -44,21 +44,6 @@ final class AppMailer
             TXT);
     }
 
-    public function sendAlreadyRegistered(string $to): void
-    {
-        $this->send($to, 'Registrierungsversuch für Ihr Konto', <<<TXT
-            Hallo,
-
-            für diese E-Mail-Adresse existiert bereits ein Konto bei {$this->appName}.
-
-            Wenn Sie Ihren API-Key verloren haben, können Sie einen neuen anfordern:
-
-            curl -X POST {$this->publicUrl}/api/v1/recover -H 'Content-Type: application/json' -d '{"email": "{$to}"}'
-
-            Falls Sie das nicht waren, ignorieren Sie diese E-Mail.
-            TXT);
-    }
-
     public function sendRecover(string $to, string $name, string $token, int $ttlHours): void
     {
         $this->send($to, 'Neuen API-Key anfordern', <<<TXT

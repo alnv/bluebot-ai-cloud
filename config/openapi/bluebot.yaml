@@ -95,7 +95,7 @@ nelmio_api_doc:
             /api/v1/register:
                 post:
                     tags: [Registration]
-                    summary: Self-registration (double opt-in). Always answers 202 – no e-mail enumeration.
+                    summary: Self-registration (double opt-in). 409 account_exists if the address belongs to an active account – use /api/v1/recover.
                     security: []
                     requestBody:
                         required: true
@@ -117,6 +117,8 @@ nelmio_api_doc:
                                         privacy_version: { type: string, example: '2026-11' }
                     responses:
                         '202': { $ref: '#/components/responses/Accepted' }
+                        '403': { $ref: '#/components/responses/Problem' }
+                        '409': { $ref: '#/components/responses/Problem' }
                         '422': { $ref: '#/components/responses/Problem' }
                         '429': { $ref: '#/components/responses/Problem' }
             /api/v1/register/verify:
