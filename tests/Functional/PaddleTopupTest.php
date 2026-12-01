@@ -90,6 +90,7 @@ final class PaddleTopupTest extends ApiTestCase
         self::assertSame(['name' => 'Test GmbH', 'tax_identifier' => 'DE123456789'], $requests[1]['body']);
         $txnBody = $requests[2]['body'];
         self::assertSame([['price_id' => 'pri_prosearch_25', 'quantity' => 1]], $txnBody['items']);
+        self::assertSame('EUR', $txnBody['currency_code']);
         self::assertSame('biz_test123', $txnBody['business_id']);
         self::assertSame(['customer_id' => $t['customer_id'], 'wallet_type' => 'prosearch', 'package_id' => 'prosearch_25', 'topup_id' => $t['topup_id']], $txnBody['custom_data']);
         self::assertSame('http://localhost:8010/checkout', $txnBody['checkout']['url']);

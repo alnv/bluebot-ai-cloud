@@ -68,6 +68,9 @@ final class HttpPaddleClient implements PaddleClientInterface
     {
         $body = [
             'items' => [['price_id' => $priceId, 'quantity' => 1]],
+            // Credits are booked in EUR: without a fixed currency Paddle localises the checkout (e.g. USD),
+            // which the webhook then has to reject.
+            'currency_code' => 'EUR',
             'customer_id' => $customerId,
             'collection_mode' => 'automatic',
             'custom_data' => $customData,
