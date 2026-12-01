@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Controller\Inference;
 
 use App\Controller\AbstractApiController;
+use App\Domain\Pricing\InferenceType;
 use App\Domain\Pricing\ModelCatalog;
 use App\Domain\Wallet\WalletType;
 use App\Service\Inference\InferenceProxy;
@@ -33,16 +34,16 @@ final class InferenceController extends AbstractApiController
                 'object' => 'model',
                 'created' => 1735689600,
                 'owned_by' => $model->ownedBy,
-                'type' => WalletType::Text === $model->wallet ? 'chat' : 'embedding',
-                'wallet' => $model->wallet->value,
+                'type' => InferenceType::Text === $model->type ? 'chat' : 'embedding',
+                'wallet' => WalletType::Prosearch->value,
                 'pricing' => [
                     'currency' => $this->catalog->currency(),
                     'unit' => '1M tokens',
                     'input' => $model->sellInputPer1m,
-                    'output' => WalletType::Text === $model->wallet ? $model->sellOutputPer1m : null,
+                    'output' => InferenceType::Text === $model->type ? $model->sellOutputPer1m : null,
                     'tax' => 'net (excl. VAT)',
                 ],
-                'default_max_tokens' => WalletType::Text === $model->wallet ? $model->defaultMaxTokens : null,
+                'default_max_tokens' => InferenceType::Text === $model->type ? $model->defaultMaxTokens : null,
             ];
         }
 
@@ -65,12 +66,12 @@ final class InferenceController extends AbstractApiController
     #[Route('/v1/chat/completions', methods: ['POST'])]
     public function chat(Request $request): Response
     {
-        return $this->proxy->handle($request, $this->apiUser(), WalletType::Text);
+        return $this->proxy->handle($request, $this->apiUser(), InferenceType::Text);
     }
 
     #[Route('/v1/embeddings', methods: ['POST'])]
     public function embeddings(Request $request): Response
     {
-        return $this->proxy->handle($request, $this->apiUser(), WalletType::Embedding);
+        return $this->proxy->handle($request, $this->apiUser(), InferenceType::Embedding);
     }
 }

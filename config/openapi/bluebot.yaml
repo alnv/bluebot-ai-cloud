@@ -40,7 +40,7 @@ nelmio_api_doc:
             /v1/chat/completions:
                 post:
                     tags: [OpenAI-compatible]
-                    summary: Chat completion (gpt-oss-120b), billed from the text wallet
+                    summary: Chat completion (gpt-oss-120b), billed from the shared ProSearch wallet
                     description: |
                         Request/response format of the OpenAI Chat Completions API. `stream: true` returns Server-Sent Events.
                         If `max_tokens`/`max_completion_tokens` is omitted, the configured default (4096) is enforced.
@@ -77,7 +77,7 @@ nelmio_api_doc:
             /v1/embeddings:
                 post:
                     tags: [OpenAI-compatible]
-                    summary: Embeddings (Qwen3-Embedding-8B, batch input allowed), billed from the embedding wallet
+                    summary: Embeddings (Qwen3-Embedding-8B, batch input allowed), billed from the shared ProSearch wallet
                     requestBody:
                         required: true
                         content:
@@ -185,26 +185,26 @@ nelmio_api_doc:
             /api/v1/wallets:
                 get:
                     tags: [Wallets]
-                    summary: Both wallets with balance, reserved and available amount
+                    summary: Shared ProSearch wallet with balance, reserved and available amount
                     responses: { '200': { description: Wallets, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/Wallet' } } } } } } } }
             /api/v1/wallets/{type}:
                 get:
                     tags: [Wallets]
-                    summary: One wallet incl. credit lots and next expiry
-                    parameters: [ { name: type, in: path, required: true, schema: { type: string, enum: [text, embedding] } } ]
+                    summary: Shared wallet incl. credit lots and next expiry (text and embedding are aliases)
+                    parameters: [ { name: type, in: path, required: true, schema: { type: string, enum: [prosearch, text, embedding] } } ]
                     responses: { '200': { description: Wallet, content: { application/json: { schema: { $ref: '#/components/schemas/Wallet' } } } } }
             /api/v1/wallets/{type}/lots:
                 get:
                     tags: [Wallets]
                     summary: Credit lots with remaining amount and expiry (12 months after purchase)
-                    parameters: [ { name: type, in: path, required: true, schema: { type: string, enum: [text, embedding] } }, { name: include_empty, in: query, schema: { type: boolean } } ]
+                    parameters: [ { name: type, in: path, required: true, schema: { type: string, enum: [prosearch, text, embedding] } }, { name: include_empty, in: query, schema: { type: boolean } } ]
                     responses: { '200': { description: Lots, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/CreditLot' } } } } } } } }
             /api/v1/wallets/{type}/ledger:
                 get:
                     tags: [Wallets]
                     summary: Immutable booking journal (cursor pagination)
                     parameters:
-                        - { name: type, in: path, required: true, schema: { type: string, enum: [text, embedding] } }
+                        - { name: type, in: path, required: true, schema: { type: string, enum: [prosearch, text, embedding] } }
                         - { name: from, in: query, schema: { type: string }, description: 'YYYY-MM-DD or RFC 3339' }
                         - { name: to, in: query, schema: { type: string }, description: 'YYYY-MM-DD (inclusive) or RFC 3339' }
                         - { name: type, in: query, schema: { type: string, enum: [topup, usage, refund, chargeback, chargeback_reverse, adjustment, expiry] } }
@@ -233,7 +233,7 @@ nelmio_api_doc:
             /api/v1/topup-packages:
                 get:
                     tags: [Top-ups]
-                    summary: Available packages (10/25/50/100 € per wallet, net)
+                    summary: Shared ProSearch packages (10/25/50 € net)
                     responses: { '200': { description: Packages, content: { application/json: { schema: { type: object } } } } }
             /api/v1/topups:
                 get:
@@ -245,7 +245,7 @@ nelmio_api_doc:
                     tags: [Top-ups]
                     summary: Create a top-up – returns the Paddle checkout URL (scope billing:write, supports Idempotency-Key)
                     parameters: [ { name: Idempotency-Key, in: header, schema: { type: string, maxLength: 255 } } ]
-                    requestBody: { required: true, content: { application/json: { schema: { type: object, required: [package_id], properties: { package_id: { type: string, example: text_25 }, wallet: { type: string, enum: [text, embedding] } } } } } }
+                    requestBody: { required: true, content: { application/json: { schema: { type: object, required: [package_id], properties: { package_id: { type: string, example: prosearch_25 }, wallet: { type: string, enum: [prosearch, text, embedding] } } } } } }
                     responses: { '201': { description: Top-up, content: { application/json: { schema: { $ref: '#/components/schemas/Topup' } } } }, '422': { $ref: '#/components/responses/Problem' }, '502': { $ref: '#/components/responses/Problem' } }
             /api/v1/topups/{id}:
                 get:
@@ -294,7 +294,7 @@ nelmio_api_doc:
                     summary: Manual credit (+) or debit (−) with reason (supports Idempotency-Key)
                     security: [ { AdminToken: [] } ]
                     parameters: [ { name: id, in: path, required: true, schema: { type: string } }, { name: Idempotency-Key, in: header, schema: { type: string, maxLength: 255 } } ]
-                    requestBody: { required: true, content: { application/json: { schema: { type: object, required: [wallet, amount, reason], properties: { wallet: { type: string, enum: [text, embedding] }, amount: { type: string, example: '-2.50' }, reason: { type: string } } } } } }
+                    requestBody: { required: true, content: { application/json: { schema: { type: object, required: [wallet, amount, reason], properties: { wallet: { type: string, enum: [prosearch, text, embedding] }, amount: { type: string, example: '-2.50' }, reason: { type: string } } } } } }
                     responses: { '201': { description: Booked } }
             /admin/v1/customers/{id}/suspend:
                 post: { tags: [Admin], summary: Suspend a customer, security: [ { AdminToken: [] } ], parameters: [ { name: id, in: path, required: true, schema: { type: string } } ], responses: { '200': { description: Customer } } }

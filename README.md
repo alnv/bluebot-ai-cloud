@@ -2,12 +2,12 @@
 
 API-only-Service (Symfony 7.4, PHP 8.3), der die OVHcloud AI Endpoints weiterverkauft:
 
-| Öffentliches Modell | Upstream (OVH) | Wallet | Verkauf netto / 1 Mio. Tokens (Einkauf × 1,5) |
+| Öffentliches Modell | Upstream (OVH) | Wallet | Verkauf netto / 1 Mio. Tokens (Einkauf × 2) |
 |---|---|---|---|
-| `gpt-oss-120b` | `gpt-oss-120b` | `text` | Input 0,12 € · Output 0,60 € |
-| `Qwen3-Embedding-8B` | `Qwen3-Embedding-8B` | `embedding` | Input 0,15 € |
+| `gpt-oss-120b` | `gpt-oss-120b` | `prosearch` | Input 0,16 € · Output 0,80 € |
+| `Qwen3-Embedding-8B` | `Qwen3-Embedding-8B` | `prosearch` | Input 0,20 € |
 
-Kunden registrieren sich per API, laden über **Paddle** Prepaid-Guthaben auf (feste Pakete 10/25/50/100 € je Wallet) und nutzen die Modelle mit jedem OpenAI-SDK über `base_url`.
+Kunden registrieren sich per API und laden über **Paddle** ein gemeinsames Prepaid-Guthaben auf (10/25/50 €). Text und Embeddings nutzen dieselbe Wallet; Scopes und Verbrauchsauswertung bleiben getrennt.
 
 Architektur, Datenmodell und Abläufe: **[ARCHITEKTUR.md](ARCHITEKTUR.md)**. API-Spezifikation (OpenAPI 3): `GET /docs.json` bzw. `GET /docs.yaml`.
 
@@ -69,10 +69,10 @@ Alternativ als MAMP-PRO-Host mit Document Root `public/` – die mitgelieferte `
 
 Fachliche Konfiguration: **`config/packages/app.yaml`** (Preise als Strings, nie Floats):
 
-- `app.models`: öffentlicher Name → `upstream`, `wallet`, `cost_input_per_1m`, `cost_output_per_1m` (OVH-Einkauf netto), optional `markup_factor`, `default_max_tokens`, `max_max_tokens`, `global_rpm`
-- `app.pricing.markup_factor`: globaler Aufschlag (1.5 = +50 %)
+- `app.models`: öffentlicher Name → `upstream`, `inference_type` (`text` oder `embedding`), `cost_input_per_1m`, `cost_output_per_1m` (OVH-Einkauf netto), optional `markup_factor`, `default_max_tokens`, `max_max_tokens`, `global_rpm`
+- `app.pricing.markup_factor`: globaler Aufschlag (2 = +100 %)
 - `app.credits`: `expiry_months` (12), `expiry_reminder_days` ([30, 7]), `reservation_ttl_seconds`, `chars_per_token_estimate`
-- `app.paddle.packages`: 8 Pakete (Wallet, Nennwert, Price-ID aus Env)
+- `app.paddle.packages`: 3 Pakete für die Wallet `prosearch` (Nennwert und Price-ID aus Env)
 - `app.registration`, `app.notifications`, `app.rate_limits`, `app.retention`, `app.legal` (AGB-/Datenschutz-Version)
 
 > **Einkaufspreise vor dem Go-live gegen den aktuellen OVH-Katalog prüfen** (Stand im Code: 11/2026).
@@ -81,7 +81,7 @@ Umgebungsvariablen: siehe **`.env.example`** (alle Variablen dokumentiert). Secr
 
 ## 4. Paddle einrichten (Sandbox)
 
-1. **Produkt + 8 Preise** anlegen (Einmalzahlung, EUR, *netto*/tax exclusive): `text_10/25/50/100`, `embedding_10/25/50/100`. Die `pri_…`-IDs in `PADDLE_PRICE_*` eintragen.
+1. **Ein ProSearch-Produkt mit drei Preisen** anlegen (Einmalzahlung, EUR, *netto*/tax exclusive): `prosearch_10`, `prosearch_25`, `prosearch_50`. Die zugehörigen `pri_…`-IDs in `PADDLE_PROSEARCH_10`, `PADDLE_PROSEARCH_25`, `PADDLE_PROSEARCH_50` eintragen.
 2. **API-Key** (Server, Berechtigungen: customers, businesses, transactions, invoices) → `PADDLE_API_KEY`.
 3. **Client-side Token** → `PADDLE_CLIENT_TOKEN` (für Paddle.js auf `/checkout`).
 4. **Default Payment Link** (Checkout settings) auf `https://<domain>/checkout` setzen. Paddle verlangt **https** und im Live-Betrieb eine **freigegebene Domain**. Die Seite `/checkout` ist die einzige HTML-Seite des Services; Paddle.js öffnet den Checkout automatisch anhand von `?_ptxn=txn_…`.
@@ -90,7 +90,7 @@ Umgebungsvariablen: siehe **`.env.example`** (alle Variablen dokumentiert). Secr
    Den `endpoint_secret_key` → `PADDLE_WEBHOOK_SECRET`.
 6. Lokal: Webhooks brauchen eine öffentliche https-URL, z. B. `cloudflared tunnel --url http://localhost:8010` oder `ngrok http 8010`, und `APP_PUBLIC_URL`/`PADDLE_CHECKOUT_URL` auf die Tunnel-URL setzen. Alternativ den **Webhook-Simulator** von Paddle nutzen.
 
-**Testablauf:** Kunde registrieren → `POST /api/v1/topups {"package_id":"text_10"}` → `checkout_url` im Browser öffnen → mit einer Paddle-Testkarte bezahlen (siehe Paddle-Doku „Test cards“) → Webhook `transaction.completed` → `GET /api/v1/wallets/text` zeigt 10,00 €.
+**Testablauf:** Kunde registrieren → `POST /api/v1/topups {"package_id":"prosearch_10"}` → `checkout_url` im Browser öffnen → mit einer Paddle-Testkarte bezahlen (siehe Paddle-Doku „Test cards“) → Webhook `transaction.completed` → `GET /api/v1/wallets/prosearch` zeigt 10,00 €.
 
 Umgesetzte Sicherheitsprüfungen beim Webhook: HMAC-SHA256-Signatur (`ts:rawBody`, mehrere `h1` bei Secret-Rotation, Zeittoleranz 300 s), Idempotenz über `event_id` (PK) **und** Topup-Status/Ledger-Referenz, Abgleich von Price-ID, Menge 1, Währung EUR, Netto-Betrag (`details.totals.subtotal`), Paddle-Customer und `custom_data.topup_id` gegen die serverseitig angelegte Aufladung. Refunds werden erst bei Status `approved` gebucht.
 
@@ -130,9 +130,9 @@ curl -X POST $B/api/v1/register/verify -H 'Content-Type: application/json' -d '{
 K=sk_live_...
 curl $B/api/v1/topup-packages -H "Authorization: Bearer $K"
 curl -X POST $B/api/v1/topups -H "Authorization: Bearer $K" -H 'Idempotency-Key: 7f1c…' \
-     -H 'Content-Type: application/json' -d '{"package_id": "text_25"}'      # → checkout_url
+     -H 'Content-Type: application/json' -d '{"package_id": "prosearch_25"}' # → checkout_url
 curl $B/api/v1/wallets -H "Authorization: Bearer $K"
-curl "$B/api/v1/wallets/text/ledger?limit=20" -H "Authorization: Bearer $K"
+curl "$B/api/v1/wallets/prosearch/ledger?limit=20" -H "Authorization: Bearer $K"
 curl "$B/api/v1/usage?group_by=day&from=2026-11-01" -H "Authorization: Bearer $K"
 curl $B/api/v1/topups/<id>/invoice -H "Authorization: Bearer $K"            # Paddle-PDF-Link (1 h gültig)
 ```
@@ -184,7 +184,7 @@ A=$ADMIN_API_TOKEN
 curl -X POST $B/admin/v1/customers -H "Authorization: Bearer $A" -H 'Content-Type: application/json' \
      -d '{"email": "kunde@firma.de", "customer_type": "business", "name": "Erika", "company_name": "Firma AG"}'
 curl -X POST $B/admin/v1/customers/<id>/adjustments -H "Authorization: Bearer $A" -H 'Idempotency-Key: adj-1' \
-     -H 'Content-Type: application/json' -d '{"wallet": "text", "amount": "5.00", "reason": "Kulanz Ticket #123"}'
+     -H 'Content-Type: application/json' -d '{"wallet": "prosearch", "amount": "5.00", "reason": "Kulanz Ticket #123"}'
 curl -X POST $B/admin/v1/customers/<id>/suspend -H "Authorization: Bearer $A" -d '{"reason": "Missbrauch"}'
 curl "$B/admin/v1/reports/margin?group_by=model&from=2026-11-01" -H "Authorization: Bearer $A"
 ```
@@ -225,6 +225,7 @@ Abgedeckt u. a.: Kostenberechnung inkl. Aufschlag und Rundung, Reservierung/Sett
 ## 10. Betrieb / Produktion
 
 - `APP_ENV=prod`, `composer install --no-dev -o`, `php bin/console cache:clear`, Migrationen ausführen.
+- **Umstieg auf die ProSearch-Wallet:** Die drei `PADDLE_PROSEARCH_*`-Preise konfigurieren. API-Schreibzugriffe (inkl. Webhooks), Worker und Cronjobs stoppen, laufende Aufrufe beenden lassen und die Datenbank sichern. Die Wallet-Migration einmal mit einem MySQL-Benutzer ausführen, der Trigger und gespeicherte Prozeduren erstellen, ausführen und löschen darf. Erst danach API und Worker mit dem neuen Code starten. Die Migration ist nicht automatisch rückgängig zu machen. Die alten URLs `/wallets/text` und `/wallets/embedding` liefern dasselbe Guthaben; Auswertungen dürfen sie nicht addieren.
 - Worker per Supervisor/systemd mit `--time-limit=3600 --memory-limit=256M` neu starten lassen.
 - Mehrere App-Server: Rate-Limiter auf Redis umstellen (`config/packages/cache.yaml` → `cache.rate_limiter: adapter: cache.adapter.redis`) und `LOCK_DSN=redis://…`.
 - Streaming: Webserver-Buffering/Kompression für `text/event-stream` deaktivieren (Apache: siehe `public/.htaccess`; Nginx: `X-Accel-Buffering: no` wird gesetzt). PHP-Worker-Anzahl auf parallele Streams auslegen.

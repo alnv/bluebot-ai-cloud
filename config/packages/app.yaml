@@ -18,12 +18,12 @@ parameters:
 
     app.pricing:
         currency: EUR
-        markup_factor: '2'             # sell price = purchase price × 1.5
+        markup_factor: '2'             # sell price = purchase price × 2
 
     app.models:
         gpt-oss-120b:
             upstream: 'gpt-oss-120b'
-            wallet: text
+            inference_type: text
             cost_input_per_1m: '0.08'    # OVH purchase price (net, EUR per 1M tokens) – verify before go-live
             cost_output_per_1m: '0.40'
             # markup_factor: '1.5'       # optional per-model override
@@ -33,7 +33,7 @@ parameters:
             owned_by: 'openai'
         Qwen3-Embedding-8B:
             upstream: 'Qwen3-Embedding-8B'
-            wallet: embedding
+            inference_type: embedding
             cost_input_per_1m: '0.10'
             cost_output_per_1m: '0'
             global_rpm: 380
@@ -54,14 +54,9 @@ parameters:
         checkout_url: '%env(PADDLE_CHECKOUT_URL)%'
         prices_include_tax: false        # packages are net prices, Paddle adds VAT
         packages:                        # credit value = nominal value
-            text_10:       { wallet: text,      amount_eur: '10',  price_id: '%env(PADDLE_PRICE_TEXT_10)%' }
-            text_25:       { wallet: text,      amount_eur: '25',  price_id: '%env(PADDLE_PRICE_TEXT_25)%' }
-            text_50:       { wallet: text,      amount_eur: '50',  price_id: '%env(PADDLE_PRICE_TEXT_50)%' }
-            text_100:      { wallet: text,      amount_eur: '100', price_id: '%env(PADDLE_PRICE_TEXT_100)%' }
-            embedding_10:  { wallet: embedding, amount_eur: '10',  price_id: '%env(PADDLE_PRICE_EMBEDDING_10)%' }
-            embedding_25:  { wallet: embedding, amount_eur: '25',  price_id: '%env(PADDLE_PRICE_EMBEDDING_25)%' }
-            embedding_50:  { wallet: embedding, amount_eur: '50',  price_id: '%env(PADDLE_PRICE_EMBEDDING_50)%' }
-            embedding_100: { wallet: embedding, amount_eur: '100', price_id: '%env(PADDLE_PRICE_EMBEDDING_100)%' }
+            prosearch_10: { wallet: prosearch, amount_eur: '10', price_id: '%env(PADDLE_PROSEARCH_10)%' }
+            prosearch_25: { wallet: prosearch, amount_eur: '25', price_id: '%env(PADDLE_PROSEARCH_25)%' }
+            prosearch_50: { wallet: prosearch, amount_eur: '50', price_id: '%env(PADDLE_PROSEARCH_50)%' }
 
     app.registration:
         enabled: true

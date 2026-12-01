@@ -25,13 +25,8 @@ final class WalletController extends AbstractApiController
     public function list(): JsonResponse
     {
         $this->requireScope(Scope::BillingRead->value);
-        $customer = $this->customer();
-        $data = [];
-        foreach (WalletType::cases() as $type) {
-            $data[] = $this->queries->wallet($customer->id, $type, false);
-        }
 
-        return $this->ok(['object' => 'list', 'data' => $data]);
+        return $this->ok(['object' => 'list', 'data' => $this->queries->walletList($this->customer()->id, false)]);
     }
 
     #[Route('/{type}', methods: ['GET'])]
@@ -56,7 +51,7 @@ final class WalletController extends AbstractApiController
     {
         $this->requireScope(Scope::BillingRead->value);
         $entryType = $request->query->get('type');
-        if (null !== $entryType && null === LedgerType::tryFrom((string) $entryType)) {
+        if (null !== $entryType && null === LedgerType::tryFrom((string)$entryType)) {
             throw ApiException::badRequest('Unknown ledger entry type.', 'invalid_type', 'type');
         }
 
@@ -65,14 +60,14 @@ final class WalletController extends AbstractApiController
             $this->type($type),
             $this->queryDate($request, 'from'),
             $this->queryDate($request, 'to', true),
-            null !== $entryType ? (string) $entryType : null,
-            $request->query->get('starting_after') ? (string) $request->query->get('starting_after') : null,
+            null !== $entryType ? (string)$entryType : null,
+            $request->query->get('starting_after') ? (string)$request->query->get('starting_after') : null,
             $this->queryLimit($request),
         ));
     }
 
     private function type(string $type): WalletType
     {
-        return WalletType::tryFrom($type) ?? throw ApiException::notFound('Unknown wallet. Use "text" or "embedding".');
+        return WalletType::fromIdentifier($type) ?? throw ApiException::notFound('Unknown wallet. Use "prosearch".');
     }
 }

@@ -39,7 +39,7 @@ final class ConcurrencyTest extends TestCase
             'terms_version' => 't', 'terms_accepted_at' => $now, 'privacy_version' => 'p', 'privacy_accepted_at' => $now,
             'notification_threshold_percent' => 80, 'notify_on_zero' => 1, 'created_at' => $now,
         ]);
-        $db->insert('wallet', ['id' => $walletId, 'customer_id' => $customerId, 'type' => 'text', 'balance' => 1_000_000, 'reserved' => 0, 'balance_after_last_topup' => 1_000_000, 'created_at' => $now]);
+        $db->insert('wallet', ['id' => $walletId, 'customer_id' => $customerId, 'type' => 'prosearch', 'balance' => 1_000_000, 'reserved' => 0, 'balance_after_last_topup' => 1_000_000, 'created_at' => $now]);
         // two lots → settlement has to lock and split across lots
         foreach ([[400_000, '+6 months'], [600_000, '+12 months']] as [$amount, $expiry]) {
             $db->insert('credit_lot', ['id' => Uuid::v7()->toRfc4122(), 'wallet_id' => $walletId, 'source' => 'topup', 'original_amount' => $amount, 'remaining_amount' => $amount, 'purchased_at' => $now, 'expires_at' => gmdate('Y-m-d H:i:s', strtotime($expiry)), 'reminders_sent' => '[]']);

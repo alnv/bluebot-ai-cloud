@@ -13,6 +13,55 @@ final class AccountAdminTest extends ApiTestCase
 {
     private const ADMIN = 'adm_test_token_0123456789';
 
+    public function testWalletEndpointsExposeOneBalanceThroughAllIdentifiers(): void
+    {
+        $c = $this->createCustomer();
+        $key = $c['key'];
+        $this->topup($c['customer']->id, WalletType::Prosearch, '3');
+
+        $list = $this->api('GET', '/api/v1/wallets', null, $key);
+        self::assertSame(200, $this->httpStatus());
+        self::assertSame(['prosearch'], array_column($list['data'], 'type'));
+        self::assertSame('3.000000', $list['data'][0]['balance']);
+
+        foreach (['', '/lots', '/ledger'] as $suffix) {
+            $canonical = $this->api('GET', '/api/v1/wallets/prosearch'.$suffix, null, $key);
+            self::assertSame(200, $this->httpStatus());
+            foreach (['text', 'embedding'] as $alias) {
+                self::assertSame($canonical, $this->api('GET', '/api/v1/wallets/'.$alias.$suffix, null, $key));
+                self::assertSame(200, $this->httpStatus());
+            }
+            $this->api('GET', '/api/v1/wallets/unknown'.$suffix, null, $key);
+            self::assertSame(404, $this->httpStatus());
+        }
+    }
+
+    public function testAdminAdjustmentsNormalizeLegacyWalletIdentifiers(): void
+    {
+        $c = $this->createCustomer();
+        $id = $c['customer']->id;
+        $url = "/admin/v1/customers/$id/adjustments";
+
+        foreach (['prosearch', 'text', 'embedding'] as $index => $identifier) {
+            $adjustment = $this->api('POST', $url, ['wallet' => $identifier, 'amount' => '1', 'reason' => 'Goodwill'], self::ADMIN);
+            self::assertSame(201, $this->httpStatus());
+            self::assertSame('prosearch', $adjustment['wallet']);
+            self::assertSame(($index + 1).'.000000', $adjustment['balance_after']);
+        }
+
+        $this->api('POST', $url, ['wallet' => 'unknown', 'amount' => '1', 'reason' => 'Goodwill'], self::ADMIN);
+        self::assertSame(422, $this->httpStatus());
+
+        $detail = $this->api('GET', "/admin/v1/customers/$id", null, self::ADMIN);
+        self::assertSame(['prosearch'], array_column($detail['wallets'], 'type'));
+        self::assertSame('3.000000', $detail['wallets'][0]['balance']);
+
+        $account = $this->api('GET', '/api/v1/account', null, $c['key']);
+        self::assertSame(200, $this->httpStatus(), json_encode($account, \JSON_THROW_ON_ERROR));
+        self::assertSame(['prosearch'], array_keys($account['wallets']));
+        self::assertSame('3.000000', $account['wallets']['prosearch']['balance']);
+    }
+
     public function testAdminCreatesCustomerAdjustsSuspendsAndReports(): void
     {
         $email = 'a'.Uuid::v4()->toBase58().'@example.com';
@@ -50,7 +99,7 @@ final class AccountAdminTest extends ApiTestCase
         self::assertGreaterThanOrEqual(1, $row['requests']);
 
         $detail = $this->api('GET', "/admin/v1/customers/$id", null, self::ADMIN);
-        self::assertSame('2.780000', $detail['wallets'][0]['balance']); // 3.5 − 0.72
+        self::assertSame('2.540000', $detail['wallets'][0]['balance']); // 3.5 − 0.96 at the configured 2× markup
 
         $this->api('GET', "/admin/v1/customers/$id", null, 'wrong-token-wrong-token');
         self::assertSame(401, $this->httpStatus());
@@ -76,7 +125,7 @@ final class AccountAdminTest extends ApiTestCase
         $this->api('POST', '/v1/embeddings', ['model' => 'Qwen3-Embedding-8B', 'input' => 'x'], $limited['key']);
         self::assertSame(403, $this->httpStatus());
 
-        $this->topup($c['customer']->id, WalletType::Embedding, '1');
+        $this->topup($c['customer']->id, WalletType::Prosearch, '1');
         foreach ([100, 200] as $tokens) {
             MockHttp::queue('ovh', MockHttp::json(['data' => [['embedding' => [0.1]]], 'model' => 'Qwen3-Embedding-8B', 'usage' => ['prompt_tokens' => $tokens, 'total_tokens' => $tokens]]));
             $this->api('POST', '/v1/embeddings', ['model' => 'Qwen3-Embedding-8B', 'input' => 'x'], $key);
@@ -88,9 +137,10 @@ final class AccountAdminTest extends ApiTestCase
         self::assertSame(100, $next['data'][0]['prompt_tokens']);
         $agg = $this->api('GET', '/api/v1/usage?group_by=model', null, $key);
         self::assertSame(300, $agg['data'][0]['prompt_tokens']);
-        self::assertSame('0.000045', $agg['data'][0]['cost']);
+        self::assertSame('0.000060', $agg['data'][0]['cost']);
         $one = $this->api('GET', '/api/v1/usage/'.$list['data'][0]['id'], null, $key);
-        self::assertSame('1.5', $one['prices']['markup_factor']);
+        self::assertSame('embedding', $one['wallet']);
+        self::assertSame('2', $one['prices']['markup_factor']);
         $this->api('GET', '/api/v1/usage/'.$list['data'][0]['id'], null, $this->createCustomer()['key']);
         self::assertSame(404, $this->httpStatus(), 'not visible for other customers');
 
@@ -105,7 +155,7 @@ final class AccountAdminTest extends ApiTestCase
     public function testAccountDeletionPseudonymizesAndRevokesKeys(): void
     {
         $c = $this->createCustomer();
-        $this->topup($c['customer']->id, WalletType::Text, '3');
+        $this->topup($c['customer']->id, WalletType::Prosearch, '3');
         $this->api('DELETE', '/api/v1/account', null, $c['key']);
         self::assertSame(400, $this->httpStatus(), 'confirmation required');
         $this->api('DELETE', '/api/v1/account', ['confirm' => true], $c['key']);

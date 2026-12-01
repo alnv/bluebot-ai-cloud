@@ -6,6 +6,7 @@ namespace App\Service\Inference;
 
 use App\Domain\Money\MicroCredits;
 use App\Domain\Pricing\CostCalculator;
+use App\Domain\Pricing\InferenceType;
 use App\Domain\Pricing\ModelCatalog;
 use App\Domain\Pricing\ModelDefinition;
 use App\Domain\Pricing\TokenEstimator;
@@ -43,7 +44,7 @@ final class InferenceProxy
     ) {
     }
 
-    public function handle(Request $request, ApiKeyUser $user, WalletType $endpoint): Response
+    public function handle(Request $request, ApiKeyUser $user, InferenceType $endpoint): Response
     {
         $requestId = (string) $request->attributes->get(RequestIdListener::ATTRIBUTE, 'req_'.bin2hex(random_bytes(12)));
         $payload = $this->decode($request);
@@ -56,7 +57,7 @@ final class InferenceProxy
         if (null === $model) {
             throw new ApiException(404, 'model_not_found', \sprintf("The model '%s' does not exist or you do not have access to it.", $modelId), 'invalid_request_error', param: 'model');
         }
-        if ($model->wallet !== $endpoint) {
+        if ($model->type !== $endpoint) {
             throw ApiException::badRequest(\sprintf("The model '%s' is not supported by this endpoint.", $modelId), 'model_not_supported', 'model');
         }
         if (!$user->hasScope($endpoint->scope())) {
@@ -75,7 +76,7 @@ final class InferenceProxy
         }
 
         // Estimate the maximum cost and reserve it.
-        if (WalletType::Text === $endpoint) {
+        if (InferenceType::Text === $endpoint) {
             $maxKey = \array_key_exists('max_completion_tokens', $payload) ? 'max_completion_tokens' : 'max_tokens';
             $max = $payload[$maxKey] ?? null;
             if (null === $max) {
@@ -102,14 +103,14 @@ final class InferenceProxy
             $reserve = $this->calculator->maxCost($model, $promptEstimate, 0);
         }
 
-        $wallet = $this->wallets->getWallet($user->customerId, $endpoint);
+        $wallet = $this->wallets->getWallet($user->customerId, WalletType::Prosearch);
         $reservationId = $this->wallets->reserve($wallet['id'], max(1, $reserve), $user->apiKeyId, $requestId);
         if (null === $reservationId) {
-            throw new ApiException(402, 'insufficient_quota', \sprintf('Insufficient credit in your %s wallet. Top up via POST /api/v1/topups.', $endpoint->value), 'insufficient_quota', $rlHeaders);
+            throw new ApiException(402, 'insufficient_quota', 'Insufficient credit in your ProSearch wallet. Top up via POST /api/v1/topups.', 'insufficient_quota', $rlHeaders);
         }
         $availableAfterReserve = $wallet['balance'] - $wallet['reserved'] - max(1, $reserve);
 
-        $stream = WalletType::Text === $endpoint && true === ($payload['stream'] ?? false);
+        $stream = InferenceType::Text === $endpoint && true === ($payload['stream'] ?? false);
         $clientWantsUsage = false;
         if ($stream) {
             $options = \is_array($payload['stream_options'] ?? null) ? $payload['stream_options'] : [];
@@ -130,7 +131,7 @@ final class InferenceProxy
         );
         $ctx = new ProxyContext($model, $usage, $reservationId, $wallet['id'], $promptEstimate, hrtime(true));
 
-        $path = WalletType::Text === $endpoint ? 'chat/completions' : 'embeddings';
+        $path = InferenceType::Text === $endpoint ? 'chat/completions' : 'embeddings';
         try {
             $upstream = $this->ovh->post($path, $payload, $stream);
         } catch (UpstreamUnavailableException $e) {
@@ -173,7 +174,7 @@ final class InferenceProxy
         $u = $ctx->usage;
         $u->upstreamRequestId = self::upstreamId($upstream) ?? (isset($data['id']) && \is_string($data['id']) ? $data['id'] : null);
         $prompt = $data['usage']['prompt_tokens'] ?? null;
-        $completion = $data['usage']['completion_tokens'] ?? (WalletType::Embedding->value === $u->walletType ? 0 : null);
+        $completion = $data['usage']['completion_tokens'] ?? (InferenceType::Embedding->value === $u->walletType ? 0 : null);
         if (\is_int($prompt) && \is_int($completion)) {
             $u->promptTokens = $prompt;
             $u->completionTokens = $completion;

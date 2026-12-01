@@ -170,12 +170,9 @@ final class AccountController extends AbstractApiController
     /** @return array<string, array{balance: int, reserved: int}> */
     private function walletSummary(string $customerId): array
     {
-        $out = [];
-        foreach (WalletType::cases() as $type) {
-            $w = $this->wallets->getWallet($customerId, $type);
-            $out[$type->value] = ['balance' => $w['balance'], 'reserved' => $w['reserved']];
-        }
+        $type = WalletType::Prosearch;
+        $w = $this->wallets->getWallet($customerId, $type);
 
-        return $out;
+        return [$type->value => ['balance' => $w['balance'], 'reserved' => $w['reserved']]];
     }
 }

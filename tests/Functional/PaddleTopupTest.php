@@ -4,7 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Domain\Wallet\WalletType;
 use App\Entity\Customer;
+use App\Entity\Topup;
 use App\Infrastructure\Paddle\PaddleSignatureVerifier;
 use App\Message\ProcessPaddleEvent;
 use App\Service\Billing\PaddleEventProcessor;
@@ -17,7 +19,7 @@ final class PaddleTopupTest extends ApiTestCase
     private const SECRET = 'pdl_ntfset_test_secret';
 
     /** @return array{topup_id: string, txn: string, key: string, customer_id: string} */
-    private function createTopup(string $package = 'text_25'): array
+    private function createTopup(string $package = 'prosearch_25', ?string $wallet = null): array
     {
         $c = $this->createCustomer(null, Customer::TYPE_BUSINESS);
         $txn = 'txn_'.strtolower(substr(Uuid::v4()->toBase58(), 0, 20));
@@ -26,7 +28,11 @@ final class PaddleTopupTest extends ApiTestCase
             MockHttp::json(['data' => ['id' => 'biz_test123']], 201),
             MockHttp::json(['data' => ['id' => $txn, 'status' => 'draft', 'checkout' => ['url' => 'http://localhost:8010/checkout?_ptxn='.$txn]]], 201),
         );
-        $res = $this->api('POST', '/api/v1/topups', ['package_id' => $package], $c['key'], ['Idempotency-Key' => 'k-'.$txn]);
+        $body = ['package_id' => $package];
+        if (null !== $wallet) {
+            $body['wallet'] = $wallet;
+        }
+        $res = $this->api('POST', '/api/v1/topups', $body, $c['key'], ['Idempotency-Key' => 'k-'.$txn]);
         self::assertSame(201, $this->httpStatus(), json_encode($res) ?: '');
 
         return ['topup_id' => $res['id'], 'txn' => $txn, 'key' => $c['key'], 'customer_id' => $c['customer']->id];
@@ -62,7 +68,7 @@ final class PaddleTopupTest extends ApiTestCase
      *
      * @return array<string, mixed>
      */
-    private function completed(string $txn, string $priceId = 'pri_text_25', string $subtotal = '2500', array $customData = []): array
+    private function completed(string $txn, string $priceId = 'pri_prosearch_25', string $subtotal = '2500', array $customData = []): array
     {
         return [
             'id' => $txn,
@@ -83,15 +89,30 @@ final class PaddleTopupTest extends ApiTestCase
         self::assertStringEndsWith('/customers/ctm_test123/businesses', $requests[1]['url']);
         self::assertSame(['name' => 'Test GmbH', 'tax_identifier' => 'DE123456789'], $requests[1]['body']);
         $txnBody = $requests[2]['body'];
-        self::assertSame([['price_id' => 'pri_text_25', 'quantity' => 1]], $txnBody['items']);
+        self::assertSame([['price_id' => 'pri_prosearch_25', 'quantity' => 1]], $txnBody['items']);
         self::assertSame('biz_test123', $txnBody['business_id']);
-        self::assertSame(['customer_id' => $t['customer_id'], 'wallet_type' => 'text', 'package_id' => 'text_25', 'topup_id' => $t['topup_id']], $txnBody['custom_data']);
+        self::assertSame(['customer_id' => $t['customer_id'], 'wallet_type' => 'prosearch', 'package_id' => 'prosearch_25', 'topup_id' => $t['topup_id']], $txnBody['custom_data']);
         self::assertSame('http://localhost:8010/checkout', $txnBody['checkout']['url']);
         self::assertContains('Paddle-Version: 1', $requests[2]['headers']);
 
         $res = $this->api('GET', '/api/v1/topups/'.$t['topup_id'], null, $t['key']);
         self::assertSame('pending', $res['status']);
+        self::assertSame('prosearch', $res['wallet']);
+        self::assertSame('prosearch_25', $res['package_id']);
         self::assertStringContainsString('_ptxn='.$t['txn'], $res['checkout_url']);
+    }
+
+    public function testLegacyCheckoutAliasesUseCanonicalPackageAndWallet(): void
+    {
+        $t = $this->createTopup('embedding_50', 'embedding');
+        $requests = MockHttp::$requests['paddle'];
+        self::assertSame([['price_id' => 'pri_prosearch_50', 'quantity' => 1]], $requests[2]['body']['items']);
+        self::assertSame('prosearch', $requests[2]['body']['custom_data']['wallet_type']);
+        self::assertSame('prosearch_50', $requests[2]['body']['custom_data']['package_id']);
+
+        $topup = $this->api('GET', '/api/v1/topups/'.$t['topup_id'], null, $t['key']);
+        self::assertSame('prosearch', $topup['wallet']);
+        self::assertSame('prosearch_50', $topup['package_id']);
     }
 
     public function testIdempotencyKeyReplaysWithoutSecondTransaction(): void
@@ -111,11 +132,46 @@ final class PaddleTopupTest extends ApiTestCase
     public function testOnlyConfiguredPackagesAreAccepted(): void
     {
         $c = $this->createCustomer();
-        $res = $this->api('POST', '/api/v1/topups', ['package_id' => 'text_13'], $c['key']);
+        foreach (['text_13', 'text_100', 'embedding_100', 'prosearch_100'] as $package) {
+            $res = $this->api('POST', '/api/v1/topups', ['package_id' => $package], $c['key']);
+            self::assertSame(422, $this->httpStatus());
+            self::assertArrayHasKey('package_id', $res['violations']);
+        }
+        $res = $this->api('POST', '/api/v1/topups', ['package_id' => 'prosearch_10', 'wallet' => 'other'], $c['key']);
         self::assertSame(422, $this->httpStatus());
-        self::assertArrayHasKey('package_id', $res['violations']);
+        self::assertArrayHasKey('wallet', $res['violations']);
         $res = $this->api('GET', '/api/v1/topup-packages', null, $c['key']);
-        self::assertCount(8, $res['data']);
+        self::assertSame(['prosearch_10', 'prosearch_25', 'prosearch_50'], array_column($res['data'], 'id'));
+        self::assertSame(['prosearch', 'prosearch', 'prosearch'], array_column($res['data'], 'wallet'));
+    }
+
+    public function testHistoricalCheckoutUsesSnapshotForCompletionAndRefund(): void
+    {
+        $c = $this->createCustomer();
+        $topup = new Topup($c['customer'], 'embedding', 'embedding_100', 100_000_000, 'pri_retired_embedding_100', new \DateTimeImmutable());
+        $topup->paddleTransactionId = 'txn_'.Uuid::v4()->toBase58();
+        $em = static::getContainer()->get('doctrine')->getManager();
+        $em->persist($topup);
+        $em->flush();
+
+        $customerId = $c['customer']->id;
+        $txn = $topup->paddleTransactionId;
+        foreach ([['pri_prosearch_50', '10000', 'embedding'], ['pri_retired_embedding_100', '5000', 'embedding'], ['pri_retired_embedding_100', '10000', 'prosearch']] as [$price, $amount, $wallet]) {
+            $this->webhook('transaction.completed', $this->completed($txn, $price, $amount, ['wallet_type' => $wallet, 'topup_id' => $topup->id]));
+            self::assertSame(0, $this->wallet($customerId, WalletType::Prosearch)['balance']);
+        }
+        $result = $this->webhook('transaction.completed', $this->completed($txn, 'pri_retired_embedding_100', '10000', ['wallet_type' => 'embedding', 'topup_id' => $topup->id]));
+        self::assertSame(200, $this->httpStatus(), json_encode($result) ?: '');
+        self::assertSame(100_000_000, $this->wallet($customerId, WalletType::Prosearch)['balance']);
+
+        $this->webhook('adjustment.updated', ['id' => 'adj_legacy', 'action' => 'refund', 'transaction_id' => $txn, 'status' => 'approved', 'totals' => ['subtotal' => '10000']]);
+        $wallet = $this->wallet($customerId, WalletType::Prosearch);
+        self::assertSame(0, $wallet['balance']);
+        $response = $this->api('GET', '/api/v1/topups/'.$topup->id, null, $c['key']);
+        self::assertSame('refunded', $response['status']);
+        self::assertSame('prosearch', $response['wallet']);
+        self::assertSame('embedding_100', $response['package_id']);
+        $this->assertWalletConsistent($wallet['id']);
     }
 
     public function testCompletedWebhookCreditsOnceEvenWhenDeliveredTwice(): void
@@ -138,7 +194,7 @@ final class PaddleTopupTest extends ApiTestCase
         $topup = $this->api('GET', '/api/v1/topups/'.$t['topup_id'], null, $t['key']);
         self::assertSame('completed', $topup['status']);
         self::assertNull($topup['checkout_url']);
-        $lots = $this->api('GET', '/api/v1/wallets/text/lots', null, $t['key']);
+        $lots = $this->api('GET', '/api/v1/wallets/prosearch/lots', null, $t['key']);
         self::assertCount(1, $lots['data']);
         self::assertSame('25.000000', $lots['data'][0]['original_amount']);
         $this->assertWalletConsistent($this->wallet($t['customer_id'])['id']);
@@ -147,13 +203,15 @@ final class PaddleTopupTest extends ApiTestCase
     public function testManipulatedPriceOrAmountIsRejected(): void
     {
         $t = $this->createTopup();
-        $this->webhook('transaction.completed', $this->completed($t['txn'], 'pri_text_100', '10000'));
-        $this->webhook('transaction.completed', $this->completed($t['txn'], 'pri_text_25', '100'));
+        $this->webhook('transaction.completed', $this->completed($t['txn'], 'pri_prosearch_50', '5000'));
+        $this->webhook('transaction.completed', $this->completed($t['txn'], 'pri_prosearch_25', '100'));
         $this->webhook('transaction.completed', $this->completed($t['txn'], 'pri_unknown'));
         $this->webhook('transaction.completed', $this->completed('txn_unknown000000000000000'));
+        $this->webhook('transaction.completed', ['currency_code' => 'USD'] + $this->completed($t['txn']));
+        $this->webhook('transaction.completed', ['items' => [['price' => ['id' => 'pri_prosearch_25'], 'quantity' => 2]]] + $this->completed($t['txn']));
         self::assertSame(0, $this->wallet($t['customer_id'])['balance']);
         $errors = static::getContainer()->get('doctrine.dbal.default_connection')->fetchFirstColumn('SELECT error FROM paddle_event WHERE error IS NOT NULL');
-        self::assertGreaterThanOrEqual(4, \count($errors));
+        self::assertGreaterThanOrEqual(6, \count($errors));
     }
 
     public function testInvalidSignatureIsRejected(): void
@@ -188,7 +246,7 @@ final class PaddleTopupTest extends ApiTestCase
         $this->api('POST', '/v1/chat/completions', ['model' => 'gpt-oss-120b', 'messages' => [['role' => 'user', 'content' => 'x']]], $t['key']);
         self::assertSame(402, $this->httpStatus());
 
-        $ledger = $this->api('GET', '/api/v1/wallets/text/ledger', null, $t['key']);
+        $ledger = $this->api('GET', '/api/v1/wallets/prosearch/ledger', null, $t['key']);
         self::assertSame(['chargeback', 'usage', 'refund', 'topup'], array_column($ledger['data'], 'type'));
         $this->assertWalletConsistent($w['id']);
     }

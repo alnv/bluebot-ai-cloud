@@ -40,6 +40,7 @@ when@prod:
                 action_level: info
                 handler: nested
                 buffer_size: 50
+                channels: ["!deprecation"]
             nested:
                 type: stream
                 path: php://stderr
@@ -48,9 +49,10 @@ when@prod:
             console:
                 type: console
                 process_psr_3_messages: false
-                channels: ["!event", "!doctrine"]
+                channels: ["!event", "!doctrine", "!deprecation"]
             deprecation:
-                type: stream
+                type: rotating_file
                 channels: [deprecation]
-                path: php://stderr
+                path: "%kernel.logs_dir%/deprecations.log"
+                max_files: 7
                 formatter: monolog.formatter.json

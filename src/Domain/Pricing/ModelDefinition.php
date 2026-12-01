@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Pricing;
 
 use App\Domain\Money\Decimal;
-use App\Domain\Wallet\WalletType;
 
 final readonly class ModelDefinition
 {
@@ -15,7 +14,7 @@ final readonly class ModelDefinition
     public function __construct(
         public string $id,
         public string $upstream,
-        public WalletType $wallet,
+        public InferenceType $type,
         public string $costInputPer1m,
         public string $costOutputPer1m,
         public string $markupFactor,

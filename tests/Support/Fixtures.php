@@ -53,7 +53,7 @@ trait Fixtures
     }
 
     /** @return array{id: string, balance: int, reserved: int, balance_after_last_topup: int, threshold_notified_at: ?string, zero_notified_at: ?string} */
-    protected function wallet(string $customerId, WalletType $type = WalletType::Text): array
+    protected function wallet(string $customerId, WalletType $type = WalletType::Prosearch): array
     {
         return static::getContainer()->get(WalletService::class)->getWallet($customerId, $type);
     }

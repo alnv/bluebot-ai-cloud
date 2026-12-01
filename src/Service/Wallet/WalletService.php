@@ -43,13 +43,10 @@ final class WalletService
 
     public function createWallets(string $customerId): void
     {
-        $now = $this->now();
-        foreach (WalletType::cases() as $type) {
-            $this->db->executeStatement(
-                'INSERT IGNORE INTO wallet (id, customer_id, type, balance, reserved, balance_after_last_topup, created_at) VALUES (:id, :c, :t, 0, 0, 0, :now)',
-                ['id' => Uuid::v7()->toRfc4122(), 'c' => $customerId, 't' => $type->value, 'now' => $now],
-            );
-        }
+        $this->db->executeStatement(
+            'INSERT IGNORE INTO wallet (id, customer_id, type, balance, reserved, balance_after_last_topup, created_at) VALUES (:id, :c, :t, 0, 0, 0, :now)',
+            ['id' => Uuid::v7()->toRfc4122(), 'c' => $customerId, 't' => WalletType::Prosearch->value, 'now' => $this->now()],
+        );
     }
 
     /** @return array{id: string, customer_id: string, type: string, balance: int, reserved: int, balance_after_last_topup: int, last_topup_at: ?string, threshold_notified_at: ?string, zero_notified_at: ?string} */

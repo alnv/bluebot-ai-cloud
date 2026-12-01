@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Service\Billing;
 
 use App\Domain\Money\MicroCredits;
-use App\Domain\Topup\TopupPackageCatalog;
 use App\Domain\Wallet\LedgerType;
 use App\Domain\Wallet\WalletType;
 use App\Entity\Topup;
@@ -28,7 +27,6 @@ final class PaddleEventProcessor
     public function __construct(
         private readonly Connection $db,
         private readonly WalletService $wallets,
-        private readonly TopupPackageCatalog $packages,
         private readonly ClockInterface $clock,
         private readonly MessageBusInterface $bus,
         private readonly LoggerInterface $billingLogger,
@@ -89,42 +87,47 @@ final class PaddleEventProcessor
     {
         $txnId = (string) ($data['id'] ?? '');
         $items = \is_array($data['items'] ?? null) ? $data['items'] : [];
-        if (1 !== \count($items)) {
+        if (1 !== \count($items) || !\is_array($items[0] ?? null)) {
             throw new PaddleEventRejected(\sprintf('Transaction %s must contain exactly one item.', $txnId));
         }
         $item = $items[0];
         $priceId = (string) ($item['price']['id'] ?? $item['price_id'] ?? '');
-        $quantity = (int) ($item['quantity'] ?? 0);
-        $package = $this->packages->findByPriceId($priceId);
-        if (null === $package || 1 !== $quantity) {
-            throw new PaddleEventRejected(\sprintf('Transaction %s: unknown price %s or quantity %d.', $txnId, $priceId, $quantity));
+        $quantity = $item['quantity'] ?? null;
+        if (!\in_array($quantity, [1, '1'], true)) {
+            throw new PaddleEventRejected(\sprintf('Transaction %s: expected quantity one.', $txnId));
         }
         if ('EUR' !== ($data['currency_code'] ?? null)) {
             throw new PaddleEventRejected(\sprintf('Transaction %s: unexpected currency.', $txnId));
         }
         $totals = \is_array($data['details']['totals'] ?? null) ? $data['details']['totals'] : [];
         $paidNet = (string) ($this->paddleConfig['prices_include_tax'] ? ($totals['total'] ?? '') : ($totals['subtotal'] ?? ''));
-        if (!ctype_digit($paidNet) || MicroCredits::fromMinorUnits($paidNet) !== $package->amountMicro) {
-            throw new PaddleEventRejected(\sprintf('Transaction %s: paid amount %s does not match package %s.', $txnId, $paidNet, $package->id));
-        }
 
-        $this->db->transactional(function (Connection $db) use ($txnId, $data, $package): void {
+        $this->db->transactional(function (Connection $db) use ($txnId, $data, $priceId, $paidNet): void {
             $topup = $db->fetchAssociative('SELECT t.*, c.paddle_customer_id FROM topup t JOIN customer c ON c.id = t.customer_id WHERE t.paddle_transaction_id = :txn FOR UPDATE', ['txn' => $txnId]);
             if (false === $topup) {
                 throw new PaddleEventRejected(\sprintf('Transaction %s has no matching top-up.', $txnId));
+            }
+            // Validate against the checkout snapshot, even after a Paddle price is retired or replaced.
+            if ('' === $priceId || $priceId !== $topup['price_id']) {
+                throw new PaddleEventRejected(\sprintf('Transaction %s: price does not match top-up %s.', $txnId, $topup['id']));
+            }
+            if (!ctype_digit($paidNet) || MicroCredits::fromMinorUnits($paidNet) !== (int) $topup['amount']) {
+                throw new PaddleEventRejected(\sprintf('Transaction %s: paid amount does not match top-up %s.', $txnId, $topup['id']));
             }
             if (Topup::PENDING !== $topup['status'] && Topup::FAILED !== $topup['status']) {
                 return; // already credited
             }
             $customData = \is_array($data['custom_data'] ?? null) ? $data['custom_data'] : [];
-            if ($topup['price_id'] !== $package->priceId || (isset($customData['topup_id']) && $customData['topup_id'] !== $topup['id'])) {
+            // Check the original identifier before mapping legacy wallets to ProSearch.
+            if ((isset($customData['topup_id']) && $customData['topup_id'] !== $topup['id'])
+                || (\array_key_exists('wallet_type', $customData) && $customData['wallet_type'] !== $topup['wallet_type'])) {
                 throw new PaddleEventRejected(\sprintf('Transaction %s does not match top-up %s.', $txnId, $topup['id']));
             }
             if (null !== $topup['paddle_customer_id'] && isset($data['customer_id']) && $data['customer_id'] !== $topup['paddle_customer_id']) {
                 throw new PaddleEventRejected(\sprintf('Transaction %s belongs to another Paddle customer.', $txnId));
             }
-            $wallet = $this->wallets->getWallet((string) $topup['customer_id'], WalletType::from((string) $topup['wallet_type']));
-            $credit = $this->wallets->credit($wallet['id'], (int) $topup['amount'], LedgerType::Topup, 'topup', (string) $topup['id'], 'paddle_transaction', $txnId, ['package_id' => $package->id]);
+            $wallet = $this->wallets->getWallet((string) $topup['customer_id'], $this->snapshotWalletType((string) $topup['wallet_type'], (string) $topup['id']));
+            $credit = $this->wallets->credit($wallet['id'], (int) $topup['amount'], LedgerType::Topup, 'topup', (string) $topup['id'], 'paddle_transaction', $txnId, ['package_id' => $topup['package_id']]);
             $db->executeStatement('UPDATE topup SET status = :s, completed_at = :now, credit_lot_id = :lot WHERE id = :id', [
                 's' => Topup::COMPLETED, 'now' => $this->clock->now()->format(self::DT), 'lot' => $credit['lot_id'], 'id' => $topup['id'],
             ]);
@@ -165,7 +168,7 @@ final class PaddleEventProcessor
             if (Topup::PENDING === $topup['status'] || Topup::FAILED === $topup['status'] || null === $topup['credit_lot_id']) {
                 throw new PaddleEventRejected(\sprintf('Adjustment %s for a top-up that was never credited.', $adjId));
             }
-            $wallet = $this->wallets->getWallet((string) $topup['customer_id'], WalletType::from((string) $topup['wallet_type']));
+            $wallet = $this->wallets->getWallet((string) $topup['customer_id'], $this->snapshotWalletType((string) $topup['wallet_type'], (string) $topup['id']));
             $refunded = (int) $topup['refunded_amount'];
             $meta = ['adjustment_action' => $action, 'transaction_id' => $txnId];
 
@@ -198,6 +201,12 @@ final class PaddleEventProcessor
         if (null !== $walletId) {
             $this->bus->dispatch(new CheckWalletThreshold($walletId));
         }
+    }
+
+    private function snapshotWalletType(string $identifier, string $topupId): WalletType
+    {
+        return WalletType::fromIdentifier($identifier)
+            ?? throw new PaddleEventRejected(\sprintf('Top-up %s has an unknown wallet type.', $topupId));
     }
 
     /** @param array<string, mixed> $data */

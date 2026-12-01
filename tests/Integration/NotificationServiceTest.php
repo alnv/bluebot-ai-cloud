@@ -29,7 +29,7 @@ final class NotificationServiceTest extends KernelTestCase
     private function spend(string $customerId, int $amount): void
     {
         $wallets = self::getContainer()->get(WalletService::class);
-        $w = $wallets->getWallet($customerId, WalletType::Text);
+        $w = $wallets->getWallet($customerId, WalletType::Prosearch);
         $wallets->settle($wallets->reserve($w['id'], $amount, null, 'r'), $w['id'], new UsageData($customerId, null, 'gpt-oss-120b', 'gpt-oss-120b', 'text', 'r', cost: new CostBreakdown($amount, 0, [])));
     }
 
@@ -53,7 +53,7 @@ final class NotificationServiceTest extends KernelTestCase
     {
         $c = $this->createCustomer();
         $id = $c['customer']->id;
-        $this->topup($id, WalletType::Text, '25');
+        $this->topup($id, WalletType::Prosearch, '25');
         $walletId = $this->wallet($id)['id'];
         $svc = self::getContainer()->get(NotificationService::class);
 
@@ -66,7 +66,7 @@ final class NotificationServiceTest extends KernelTestCase
         self::assertCount(1, array_filter($this->mails(), static fn (string $s) => str_contains($s, '80 %')));
 
         // next top-up resets the trigger; base is now balance after top-up (4 + 10 = 14 €)
-        $this->topup($id, WalletType::Text, '10');
+        $this->topup($id, WalletType::Prosearch, '10');
         self::assertNull($this->wallet($id)['threshold_notified_at']);
         self::assertSame(14_000_000, $this->wallet($id)['balance_after_last_topup']);
         $this->spend($id, 11_000_000); // 3 € left > 2.8 €
@@ -79,7 +79,7 @@ final class NotificationServiceTest extends KernelTestCase
     {
         $c = $this->createCustomer();
         $id = $c['customer']->id;
-        $this->topup($id, WalletType::Text, '1');
+        $this->topup($id, WalletType::Prosearch, '1');
         $walletId = $this->wallet($id)['id'];
         $this->spend($id, 1_000_000);
         $svc = self::getContainer()->get(NotificationService::class);
@@ -93,7 +93,7 @@ final class NotificationServiceTest extends KernelTestCase
         $c['customer']->notificationThresholdPercent = 50;
         self::getContainer()->get('doctrine')->getManager()->flush();
         $id = $c['customer']->id;
-        $this->topup($id, WalletType::Text, '10');
+        $this->topup($id, WalletType::Prosearch, '10');
         $this->spend($id, 5_000_000);
         self::assertSame(['threshold'], self::getContainer()->get(NotificationService::class)->checkWallet($this->wallet($id)['id']));
     }
@@ -103,7 +103,7 @@ final class NotificationServiceTest extends KernelTestCase
         self::mockTime('2026-01-01 12:00:00');
         $c = $this->createCustomer();
         $id = $c['customer']->id;
-        $this->topup($id, WalletType::Text, '10'); // expires 2027-01-01 12:00
+        $this->topup($id, WalletType::Prosearch, '10'); // expires 2027-01-01 12:00
         $svc = self::getContainer()->get(NotificationService::class);
 
         self::mockTime('2026-12-01 11:59:00'); // 31 days before
@@ -127,7 +127,7 @@ final class NotificationServiceTest extends KernelTestCase
     {
         self::mockTime('2026-01-01 12:00:00');
         $c = $this->createCustomer();
-        $this->topup($c['customer']->id, WalletType::Text, '1');
+        $this->topup($c['customer']->id, WalletType::Prosearch, '1');
         $this->spend($c['customer']->id, 1_000_000);
         self::mockTime('2026-12-30 12:00:00');
         self::assertSame(0, self::getContainer()->get(NotificationService::class)->sendExpiryReminders());

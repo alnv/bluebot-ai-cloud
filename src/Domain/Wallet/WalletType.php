@@ -6,14 +6,13 @@ namespace App\Domain\Wallet;
 
 enum WalletType: string
 {
-    case Text = 'text';
-    case Embedding = 'embedding';
+    case Prosearch = 'prosearch';
 
-    public function scope(): string
+    public static function fromIdentifier(string $identifier): ?self
     {
-        return match ($this) {
-            self::Text => 'inference:text',
-            self::Embedding => 'inference:embedding',
+        return match ($identifier) {
+            self::Prosearch->value, 'text', 'embedding' => self::Prosearch,
+            default => null,
         };
     }
 }

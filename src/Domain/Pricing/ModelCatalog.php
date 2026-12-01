@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Domain\Pricing;
 
 use App\Domain\Money\Decimal;
-use App\Domain\Wallet\WalletType;
 
 final class ModelCatalog
 {
@@ -23,7 +22,7 @@ final class ModelCatalog
             $this->models[$id] = new ModelDefinition(
                 id: $id,
                 upstream: (string) $cfg['upstream'],
-                wallet: WalletType::from((string) $cfg['wallet']),
+                type: InferenceType::from((string) $cfg['inference_type']),
                 costInputPer1m: Decimal::normalize((string) $cfg['cost_input_per_1m']),
                 costOutputPer1m: Decimal::normalize((string) ($cfg['cost_output_per_1m'] ?? '0')),
                 markupFactor: Decimal::normalize($markup),
@@ -44,12 +43,6 @@ final class ModelCatalog
     public function all(): array
     {
         return $this->models;
-    }
-
-    /** @return list<ModelDefinition> */
-    public function forWallet(WalletType $type): array
-    {
-        return array_values(array_filter($this->models, static fn (ModelDefinition $m): bool => $m->wallet === $type));
     }
 
     public function currency(): string

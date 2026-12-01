@@ -25,6 +25,12 @@ final class BillingQueries
     ) {
     }
 
+    /** @return list<array<string, mixed>> */
+    public function walletList(string $customerId, bool $details): array
+    {
+        return [$this->wallet($customerId, WalletType::Prosearch, $details)];
+    }
+
     /** @return array<string, mixed> */
     public function wallet(string $customerId, WalletType $type, bool $details): array
     {
@@ -217,6 +223,7 @@ final class BillingQueries
             'id' => $r['id'],
             'object' => 'usage_record',
             'model' => $r['model'],
+            // This legacy field reports the inference operation, not the balance's wallet type.
             'wallet' => $r['wallet_type'],
             'api_key_id' => $r['api_key_id'],
             'status' => $r['status'],

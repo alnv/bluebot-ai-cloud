@@ -18,25 +18,19 @@ final class TopupPackageCatalog
     public function __construct(array $packages)
     {
         foreach ($packages as $id => $cfg) {
-            $amount = (string) $cfg['amount_eur'];
-            $this->packages[$id] = new TopupPackage($id, WalletType::from($cfg['wallet']), $amount, MicroCredits::fromDecimal($amount), (string) $cfg['price_id']);
+            $amount = (string)$cfg['amount_eur'];
+            $this->packages[$id] = new TopupPackage($id, WalletType::from($cfg['wallet']), $amount, MicroCredits::fromDecimal($amount), (string)$cfg['price_id']);
         }
     }
 
     public function get(string $id): ?TopupPackage
     {
-        return $this->packages[$id] ?? null;
-    }
-
-    public function findByPriceId(string $priceId): ?TopupPackage
-    {
-        foreach ($this->packages as $package) {
-            if ('' !== $package->priceId && hash_equals($package->priceId, $priceId)) {
-                return $package;
-            }
+        // Legacy checkout IDs are input-only aliases for an amount still in the catalog.
+        if (1 === preg_match('/\A(?:text|embedding)_([0-9]+)\z/', $id, $matches)) {
+            $id = 'prosearch_' . $matches[1];
         }
 
-        return null;
+        return $this->packages[$id] ?? null;
     }
 
     /** @return array<string, TopupPackage> */

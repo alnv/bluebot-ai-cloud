@@ -39,7 +39,7 @@ final class WalletServiceTest extends KernelTestCase
     public function testReserveSettleAndRelease(): void
     {
         $c = $this->createCustomer();
-        $this->topup($c['customer']->id, WalletType::Text, '1');
+        $this->topup($c['customer']->id, WalletType::Prosearch, '1');
         $w = $this->wallet($c['customer']->id);
 
         $res = $this->wallets->reserve($w['id'], 600_000, null, 'req_1');
@@ -78,8 +78,8 @@ final class WalletServiceTest extends KernelTestCase
     {
         self::mockTime('2026-11-25 10:00:00');
         $c = $this->createCustomer();
-        $late = $this->topup($c['customer']->id, WalletType::Text, '10', new \DateTimeImmutable('2027-11-25 10:00:00'));
-        $early = $this->topup($c['customer']->id, WalletType::Text, '0.5', new \DateTimeImmutable('2027-01-01 00:00:00'));
+        $late = $this->topup($c['customer']->id, WalletType::Prosearch, '10', new \DateTimeImmutable('2027-11-25 10:00:00'));
+        $early = $this->topup($c['customer']->id, WalletType::Prosearch, '0.5', new \DateTimeImmutable('2027-01-01 00:00:00'));
         $w = $this->wallet($c['customer']->id);
 
         $res = $this->wallets->reserve($w['id'], 2_000_000, null, 'r');
@@ -95,7 +95,7 @@ final class WalletServiceTest extends KernelTestCase
     public function testCostAboveReservationCreatesDebtWhichNextTopupSettles(): void
     {
         $c = $this->createCustomer();
-        $this->topup($c['customer']->id, WalletType::Text, '0.1');
+        $this->topup($c['customer']->id, WalletType::Prosearch, '0.1');
         $w = $this->wallet($c['customer']->id);
         $res = $this->wallets->reserve($w['id'], 100_000, null, 'r');
         $result = $this->wallets->settle($res, $w['id'], $this->usage($c['customer']->id, 150_000));
@@ -103,7 +103,7 @@ final class WalletServiceTest extends KernelTestCase
         self::assertSame(-50_000, $this->wallet($c['customer']->id)['balance']);
         self::assertNull($this->wallets->reserve($w['id'], 1, null, 'r2'), 'negative balance blocks requests');
 
-        $lot = $this->topup($c['customer']->id, WalletType::Text, '1');
+        $lot = $this->topup($c['customer']->id, WalletType::Prosearch, '1');
         self::assertSame(950_000, $this->wallet($c['customer']->id)['balance']);
         self::assertSame(950_000, (int) $this->db->fetchOne('SELECT remaining_amount FROM credit_lot WHERE id = ?', [$lot]));
         $this->assertWalletConsistent($w['id']);
@@ -113,8 +113,8 @@ final class WalletServiceTest extends KernelTestCase
     {
         self::mockTime('2026-01-01 00:00:00');
         $c = $this->createCustomer();
-        $lot = $this->topup($c['customer']->id, WalletType::Text, '10'); // expires 2027-01-01
-        $other = $this->topup($c['customer']->id, WalletType::Text, '5', new \DateTimeImmutable('2027-06-01'));
+        $lot = $this->topup($c['customer']->id, WalletType::Prosearch, '10'); // expires 2027-01-01
+        $other = $this->topup($c['customer']->id, WalletType::Prosearch, '5', new \DateTimeImmutable('2027-06-01'));
         $w = $this->wallet($c['customer']->id);
         $this->wallets->settle($this->wallets->reserve($w['id'], 3_000_000, null, 'r'), $w['id'], $this->usage($c['customer']->id, 3_000_000));
         self::assertSame('2027-01-01 00:00:00', $this->db->fetchOne('SELECT expires_at FROM credit_lot WHERE id = ?', [$lot]));
@@ -137,7 +137,7 @@ final class WalletServiceTest extends KernelTestCase
     public function testRefundIsBookedAgainstItsLotAndMayGoNegative(): void
     {
         $c = $this->createCustomer();
-        $lot = $this->topup($c['customer']->id, WalletType::Text, '10');
+        $lot = $this->topup($c['customer']->id, WalletType::Prosearch, '10');
         $w = $this->wallet($c['customer']->id);
         $this->wallets->settle($this->wallets->reserve($w['id'], 8_000_000, null, 'r'), $w['id'], $this->usage($c['customer']->id, 8_000_000));
 
@@ -151,7 +151,7 @@ final class WalletServiceTest extends KernelTestCase
     {
         self::mockTime('2026-11-25 10:00:00');
         $c = $this->createCustomer();
-        $this->topup($c['customer']->id, WalletType::Text, '1');
+        $this->topup($c['customer']->id, WalletType::Prosearch, '1');
         $w = $this->wallet($c['customer']->id);
         $this->wallets->reserve($w['id'], 500_000, null, 'r');
         self::mockTime('2026-11-25 10:14:00');
@@ -164,7 +164,7 @@ final class WalletServiceTest extends KernelTestCase
     public function testLedgerIsImmutable(): void
     {
         $c = $this->createCustomer();
-        $this->topup($c['customer']->id, WalletType::Text, '1');
+        $this->topup($c['customer']->id, WalletType::Prosearch, '1');
         $this->expectExceptionMessageMatches('/immutable/');
         $this->db->executeStatement('UPDATE ledger_entry SET amount = 999');
     }

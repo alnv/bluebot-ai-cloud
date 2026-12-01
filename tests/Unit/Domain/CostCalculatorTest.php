@@ -17,9 +17,9 @@ final class CostCalculatorTest extends TestCase
     protected function setUp(): void
     {
         $this->catalog = new ModelCatalog([
-            'gpt-oss-120b' => ['upstream' => 'gpt-oss-120b', 'wallet' => 'text', 'cost_input_per_1m' => '0.08', 'cost_output_per_1m' => '0.40', 'default_max_tokens' => 4096],
-            'Qwen3-Embedding-8B' => ['upstream' => 'Qwen3-Embedding-8B', 'wallet' => 'embedding', 'cost_input_per_1m' => '0.10'],
-            'premium' => ['upstream' => 'x', 'wallet' => 'text', 'cost_input_per_1m' => '1', 'cost_output_per_1m' => '2', 'markup_factor' => '2'],
+            'gpt-oss-120b' => ['upstream' => 'gpt-oss-120b', 'inference_type' => 'text', 'cost_input_per_1m' => '0.08', 'cost_output_per_1m' => '0.40', 'default_max_tokens' => 4096],
+            'Qwen3-Embedding-8B' => ['upstream' => 'Qwen3-Embedding-8B', 'inference_type' => 'embedding', 'cost_input_per_1m' => '0.10'],
+            'premium' => ['upstream' => 'x', 'inference_type' => 'text', 'cost_input_per_1m' => '1', 'cost_output_per_1m' => '2', 'markup_factor' => '2'],
         ], ['currency' => 'EUR', 'markup_factor' => '1.5']);
     }
 

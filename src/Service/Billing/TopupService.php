@@ -6,6 +6,7 @@ namespace App\Service\Billing;
 
 use App\Domain\Money\MicroCredits;
 use App\Domain\Topup\TopupPackageCatalog;
+use App\Domain\Wallet\WalletType;
 use App\Entity\Customer;
 use App\Entity\Topup;
 use App\Http\ApiException;
@@ -102,7 +103,7 @@ final class TopupService
             'id' => $t->id,
             'object' => 'topup',
             'status' => $t->status,
-            'wallet' => $t->walletType,
+            'wallet' => WalletType::fromIdentifier($t->walletType)?->value ?? $t->walletType,
             'package_id' => $t->packageId,
             'amount' => MicroCredits::toDecimal($t->amount),
             'currency' => 'EUR',
