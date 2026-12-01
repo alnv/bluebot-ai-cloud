@@ -18,7 +18,7 @@ parameters:
 
     app.pricing:
         currency: EUR
-        markup_factor: '1.5'             # sell price = purchase price × 1.5
+        markup_factor: '2'             # sell price = purchase price × 1.5
 
     app.models:
         gpt-oss-120b:
@@ -79,14 +79,14 @@ parameters:
 
     app.rate_limits:
         api_key_per_minute: 60
-        register_per_ip_per_hour: 5
-        register_per_domain_per_hour: 20
+        register_per_ip_per_window: 5
+        register_per_domain_per_window: 20
         email_actions_per_hour: 3        # resend / recover per e-mail
 
 when@test:
     parameters:
         app.rate_limits:
             api_key_per_minute: 1000
-            register_per_ip_per_hour: 5          # tests use random client IPs, see ApiTestCase
-            register_per_domain_per_hour: 1000
+            register_per_ip_per_window: 5        # tests use random client IPs, see ApiTestCase
+            register_per_domain_per_window: 1000
             email_actions_per_hour: 3

@@ -4,8 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Functional;
 
+use App\Entity\Customer;
 use App\Tests\Support\ApiTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
+use Symfony\Component\Mailer\Exception\TransportException;
+use Symfony\Component\Mailer\MailerInterface;
 use Symfony\Component\Uid\Uuid;
 
 final class RegistrationTest extends ApiTestCase
@@ -70,6 +73,21 @@ final class RegistrationTest extends ApiTestCase
 
         $res = $this->api('GET', '/api/v1/keys', null, $key);
         self::assertArrayNotHasKey('key', $res['data'][0], 'plain key is never listed again');
+    }
+
+    public function testRegistrationDoesNotSaveCustomerWhenMailEnqueueFails(): void
+    {
+        $email = $this->email();
+        $mailer = $this->createMock(MailerInterface::class);
+        $mailer->expects(self::once())->method('send')->willThrowException(new TransportException('Test mail enqueue failure.'));
+        self::getContainer()->set(MailerInterface::class, $mailer);
+        $connection = self::getContainer()->get('doctrine')->getConnection();
+
+        $res = $this->api('POST', '/api/v1/register', $this->payload($email));
+
+        self::assertSame(500, $this->httpStatus());
+        self::assertSame('internal_error', $res['code']);
+        self::assertFalse($connection->fetchOne('SELECT id FROM customer WHERE email = ?', [$email]));
     }
 
     public function testBusinessRegistrationRequiresCompanyAndValidVatId(): void
@@ -148,10 +166,15 @@ final class RegistrationTest extends ApiTestCase
             $this->api('POST', '/api/v1/register', $this->payload($this->email()), null, [], $ip);
             self::assertSame(202, $this->httpStatus());
         }
-        $res = $this->api('POST', '/api/v1/register', $this->payload($this->email()), null, [], $ip);
+        $email = $this->email();
+        $res = $this->api('POST', '/api/v1/register', $this->payload($email), null, [], $ip);
         self::assertSame(429, $this->httpStatus());
         self::assertSame('rate_limit_exceeded', $res['code']);
-        self::assertNotNull($this->header('Retry-After'));
+        $retryAfter = (int) $this->header('Retry-After');
+        self::assertGreaterThan(0, $retryAfter);
+        // Symfony rounds the window end up to a whole second for Retry-After.
+        self::assertLessThanOrEqual(181, $retryAfter);
+        self::assertNull(self::getContainer()->get('doctrine')->getRepository(Customer::class)->findOneBy(['email' => $email]));
     }
 
     public function testResendIsRateLimitedPerEmail(): void

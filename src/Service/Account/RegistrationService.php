@@ -206,9 +206,12 @@ final class RegistrationService
         $plain = ApiKeyGenerator::token();
         $now = $this->clock->now();
         $ttl = $this->registrationConfig['verification_ttl_hours'];
-        $this->em->persist(new VerificationToken($customer, VerificationToken::PURPOSE_REGISTER, hash('sha256', $plain), $now->modify(\sprintf('+%d hours', $ttl)), $now));
-        $this->em->flush();
-        $this->mailer->sendVerification($customer->email, $customer->name, $plain, $ttl);
+        $this->em->wrapInTransaction(function () use ($customer, $plain, $now, $ttl): void {
+            $this->em->persist(new VerificationToken($customer, VerificationToken::PURPOSE_REGISTER, hash('sha256', $plain), $now->modify(\sprintf('+%d hours', $ttl)), $now));
+            // Write the registration before enqueueing, but only commit if enqueueing succeeds.
+            $this->em->flush();
+            $this->mailer->sendVerification($customer->email, $customer->name, $plain, $ttl);
+        });
     }
 
     private function consumeToken(string $token, string $purpose): VerificationToken

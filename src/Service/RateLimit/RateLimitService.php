@@ -15,11 +15,13 @@ use Symfony\Component\RateLimiter\Storage\StorageInterface;
  */
 final class RateLimitService
 {
+    private const REGISTRATION_WINDOW = '3 minutes';
+
     /** @var array<string, RateLimiterFactory> */
     private array $factories = [];
 
     /**
-     * @param array{api_key_per_minute: int, register_per_ip_per_hour: int, register_per_domain_per_hour: int, email_actions_per_hour: int} $rateLimitConfig
+     * @param array{api_key_per_minute: int, register_per_ip_per_window: int, register_per_domain_per_window: int, email_actions_per_hour: int} $rateLimitConfig
      */
     public function __construct(
         private readonly StorageInterface $storage,
@@ -41,12 +43,12 @@ final class RateLimitService
 
     public function consumeRegistrationIp(string $ip): RateLimit
     {
-        return $this->factory('register_ip', 'fixed_window', $this->rateLimitConfig['register_per_ip_per_hour'], '1 hour')->create($ip)->consume();
+        return $this->factory('register_ip_3m', 'fixed_window', $this->rateLimitConfig['register_per_ip_per_window'], self::REGISTRATION_WINDOW)->create($ip)->consume();
     }
 
     public function consumeRegistrationDomain(string $domain): RateLimit
     {
-        return $this->factory('register_domain', 'fixed_window', $this->rateLimitConfig['register_per_domain_per_hour'], '1 hour')->create($domain)->consume();
+        return $this->factory('register_domain_3m', 'fixed_window', $this->rateLimitConfig['register_per_domain_per_window'], self::REGISTRATION_WINDOW)->create($domain)->consume();
     }
 
     /** Resend / recover per e-mail address (hashed, no PII in the cache). */
