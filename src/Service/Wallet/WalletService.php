@@ -150,6 +150,8 @@ final class WalletService
             if ($cost > 0) {
                 [$ledgerId, $balanceAfter, $shortfall] = $this->debitFifo($db, $walletId, (int) $wallet['balance'], $cost, LedgerType::Usage, 'usage', $usage->requestId, [
                     'model' => $usage->model,
+                    // "embedding" or "text" (chat completions): lets clients label the service of a debit
+                    'service' => $usage->walletType,
                     'prompt_tokens' => $usage->promptTokens,
                     'completion_tokens' => $usage->completionTokens,
                     'estimated' => $usage->usageEstimated,
