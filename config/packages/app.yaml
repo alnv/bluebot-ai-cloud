@@ -5,6 +5,7 @@ parameters:
     app.mail_from: '%env(MAIL_FROM)%'
     app.max_body_bytes: 4194304           # 4 MiB request body limit
     app.admin_token: '%env(ADMIN_API_TOKEN)%'
+    app.dashboard_password: '%env(default::ADMIN_DASHBOARD_PASSWORD)%'
     app.encryption_key: '%env(APP_ENCRYPTION_KEY)%'
     app.legal:
         terms_version: '2026-11'

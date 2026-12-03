@@ -13,3 +13,4 @@
 phpunit.xml
 .phpunit.cache/
 ARCHITEKTUR.md
+.claude/launch.json

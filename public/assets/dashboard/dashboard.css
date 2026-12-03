@@ -1,0 +1,11 @@
+th[data-sort] { cursor: pointer; user-select: none; white-space: nowrap; }
+th[data-sort].sorted-asc::after { content: " ▲"; font-size: .7em; }
+th[data-sort].sorted-desc::after { content: " ▼"; font-size: .7em; }
+#customers tbody tr.customer-row { cursor: pointer; }
+#customers tbody tr.detail-row > td { background: var(--bs-tertiary-bg); }
+.table td, .table th { font-variant-numeric: tabular-nums; }
+.text-negative { color: var(--bs-danger); }
+.login-box { max-width: 26rem; }
+.w-search { max-width: 24rem; }
+.w-status { max-width: 12rem; }
+.w-packages { max-width: 48rem; }

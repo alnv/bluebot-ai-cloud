@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="de">
+<head>
+    {{ include('dashboard/_head.html.twig') }}
+    <title>{{ app_name }} – Admin-Login</title>
+</head>
+<body class="bg-body-tertiary">
+<main class="container py-5 login-box">
+    <h1 class="h4 mb-4 text-center">{{ app_name }}<br><small class="text-body-secondary">Admin-Dashboard</small></h1>
+    <div class="card shadow-sm">
+        <div class="card-body p-4">
+            {% if error %}
+                {% set messages = {
+                    'Invalid credentials.': 'Ungültiges Passwort.',
+                    'Invalid CSRF token.': 'Das Formular ist abgelaufen. Bitte erneut versuchen.',
+                } %}
+                <div class="alert alert-danger py-2" role="alert">
+                    {%- if error starts with 'Too many failed login attempts' -%}
+                        Zu viele Fehlversuche. Bitte später erneut versuchen.
+                    {%- else -%}
+                        {{ messages[error] ?? error }}
+                    {%- endif -%}
+                </div>
+            {% endif %}
+            <form method="post" action="{{ path('dashboard_login') }}">
+                <div class="mb-3">
+                    <label class="form-label" for="username">Benutzer</label>
+                    <input class="form-control" id="username" name="username" value="admin" autocomplete="username" readonly>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="password">Passwort</label>
+                    <input class="form-control" type="password" id="password" name="password" autocomplete="current-password" required autofocus>
+                </div>
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token('dashboard_login') }}">
+                <button class="btn btn-primary w-100" type="submit">Anmelden</button>
+            </form>
+        </div>
+    </div>
+</main>
+</body>
+</html>

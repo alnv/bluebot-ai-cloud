@@ -2,6 +2,10 @@ security:
     providers:
         api_key:
             id: App\Security\ApiKeyUserProvider
+        dashboard_admin:
+            memory:
+                users:
+                    admin: { roles: ['ROLE_ADMIN'] }
 
     firewalls:
         dev:
@@ -11,6 +15,19 @@ security:
             # unauthenticated endpoints: health, docs, registration, recovery, webhooks, checkout page
             pattern: ^/(health|docs|checkout|webhooks/|api/v1/(register|recover)(/|$))
             security: false
+        dashboard:
+            # Browser login for the admin dashboard; password from ADMIN_DASHBOARD_PASSWORD.
+            pattern: ^/dashboard
+            provider: dashboard_admin
+            custom_authenticators: [App\Security\DashboardLoginAuthenticator]
+            entry_point: App\Security\DashboardLoginAuthenticator
+            login_throttling:
+                max_attempts: 5
+                interval: '15 minutes'
+            logout:
+                path: dashboard_logout
+                target: dashboard_login
+                enable_csrf: true
         admin:
             pattern: ^/admin/
             stateless: true
@@ -25,5 +42,7 @@ security:
             entry_point: App\Security\ApiKeyAuthenticator
 
     access_control:
+        - { path: ^/dashboard/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/dashboard, roles: ROLE_ADMIN }
         - { path: ^/admin/, roles: ROLE_ADMIN }
         - { path: ^/(v1|api/v1)/, roles: ROLE_CUSTOMER }
