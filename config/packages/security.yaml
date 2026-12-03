@@ -21,9 +21,6 @@ security:
             provider: dashboard_admin
             custom_authenticators: [App\Security\DashboardLoginAuthenticator]
             entry_point: App\Security\DashboardLoginAuthenticator
-            login_throttling:
-                max_attempts: 5
-                interval: '15 minutes'
             logout:
                 path: dashboard_logout
                 target: dashboard_login

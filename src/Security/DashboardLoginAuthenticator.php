@@ -19,7 +19,7 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 
 /**
  * Single admin login for the dashboard. The password comes from ADMIN_DASHBOARD_PASSWORD;
- * an empty or too short value disables the login. Throttling: security.yaml (login_throttling).
+ * an empty or too short value disables the login. No login throttling (removed on request).
  */
 final class DashboardLoginAuthenticator extends AbstractLoginFormAuthenticator
 {
@@ -42,7 +42,6 @@ final class DashboardLoginAuthenticator extends AbstractLoginFormAuthenticator
             throw new CustomUserMessageAuthenticationException('Der Dashboard-Login ist deaktiviert (ADMIN_DASHBOARD_PASSWORD fehlt oder ist zu kurz).');
         }
 
-        // Returning a passport even for a wrong password lets login_throttling count the attempt.
         return new Passport(
             new UserBadge(self::USERNAME),
             new CustomCredentials(fn (string $given): bool => hash_equals($this->password, $given), (string) $request->request->get('password', '')),
