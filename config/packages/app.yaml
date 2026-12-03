@@ -39,10 +39,9 @@ parameters:
             cost_output_per_1m: '0'
             global_rpm: 380
             owned_by: 'qwen'
+            markup_factor: '3'
 
     app.credits:
-        expiry_months: 12
-        expiry_reminder_days: [30, 7]
         reservation_ttl_seconds: 900     # orphaned reservations are released after this
         chars_per_token_estimate: 3      # conservative estimate (fewer chars per token = more tokens)
 

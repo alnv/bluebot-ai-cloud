@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 final class FifoLotAllocatorTest extends TestCase
 {
-    public function testConsumesEarliestExpiringLotFirstAcrossSeveralLots(): void
+    public function testConsumesOldestPurchaseFirstAcrossSeveralLots(): void
     {
         $lots = [
             new LotBalance('late', 100, new \DateTimeImmutable('2027-12-01')),
@@ -43,7 +43,7 @@ final class FifoLotAllocatorTest extends TestCase
         self::assertSame(0, $allocation->shortfall);
     }
 
-    public function testSameExpiryIsOrderedById(): void
+    public function testSamePurchaseTimeIsOrderedById(): void
     {
         $date = new \DateTimeImmutable('2027-01-01');
         $allocation = (new FifoLotAllocator())->allocate([new LotBalance('b', 10, $date), new LotBalance('a', 10, $date)], 15);

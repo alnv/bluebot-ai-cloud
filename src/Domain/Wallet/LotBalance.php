@@ -9,7 +9,7 @@ final readonly class LotBalance
     public function __construct(
         public string $lotId,
         public int $remaining,
-        public \DateTimeImmutable $expiresAt,
+        public \DateTimeImmutable $purchasedAt,
     ) {
     }
 }

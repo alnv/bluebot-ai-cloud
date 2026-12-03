@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace App\Domain\Wallet;
 
 /**
- * Distributes a debit across credit lots, earliest expiry first (FIFO by expiry date).
+ * Distributes a debit across credit lots, oldest purchase first (FIFO). Credit does not expire.
  */
 final class FifoLotAllocator
 {
@@ -18,7 +18,7 @@ final class FifoLotAllocator
             throw new \InvalidArgumentException('Amount must not be negative.');
         }
 
-        usort($lots, static fn (LotBalance $a, LotBalance $b): int => [$a->expiresAt, $a->lotId] <=> [$b->expiresAt, $b->lotId]);
+        usort($lots, static fn (LotBalance $a, LotBalance $b): int => [$a->purchasedAt, $a->lotId] <=> [$b->purchasedAt, $b->lotId]);
 
         $parts = [];
         $rest = $amount;

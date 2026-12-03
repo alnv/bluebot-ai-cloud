@@ -2,10 +2,10 @@
 
 API-only-Service (Symfony 7.4, PHP 8.3), der die OVHcloud AI Endpoints weiterverkauft:
 
-| Öffentliches Modell | Upstream (OVH) | Wallet | Verkauf netto / 1 Mio. Tokens (Einkauf × 2) |
+| Öffentliches Modell | Upstream (OVH) | Wallet | Verkauf netto / 1 Mio. Tokens (Einkauf × Faktor: Chat 2, Embedding 3) |
 |---|---|---|---|
 | `gpt-oss-120b` | `gpt-oss-120b` | `prosearch` | Input 0,16 € · Output 0,80 € |
-| `Qwen3-Embedding-8B` | `Qwen3-Embedding-8B` | `prosearch` | Input 0,20 € |
+| `Qwen3-Embedding-8B` | `Qwen3-Embedding-8B` | `prosearch` | Input 0,30 € |
 
 Kunden registrieren sich per API und laden über **Paddle** ein gemeinsames Prepaid-Guthaben auf (10/25/50 €). Text und Embeddings nutzen dieselbe Wallet; Scopes und Verbrauchsauswertung bleiben getrennt.
 
@@ -101,8 +101,6 @@ Umgesetzte Sicherheitsprüfungen beim Webhook: HMAC-SHA256-Signatur (`ts:rawBody
 | Job | Zeitplan (UTC) | Manuell |
 |---|---|---|
 | Verwaiste Reservierungen freigeben | jede Minute | `php bin/console app:jobs:run release-orphans` |
-| Abgelaufene Guthaben-Posten ausbuchen (`expiry`) | täglich 02:15 | `app:jobs:run expire-lots` |
-| Verfallserinnerungen (30/7 Tage) | täglich 08:00 | `app:jobs:run expiry-reminders` |
 | Unbestätigte Konten, alte Idempotency-/Usage-Daten löschen | täglich 03:30 | `app:jobs:run purge` |
 
 Ohne Scheduler-Worker alternativ per Cron: `* * * * * php bin/console app:jobs:run release-orphans` usw. Fehlgeschlagene Nachrichten: `messenger:failed:show` / `messenger:failed:retry`.
@@ -193,17 +191,17 @@ curl "$B/admin/v1/reports/margin?group_by=model&from=2026-11-01" -H "Authorizati
 
 - **Einheit:** Mikro-Credits (Integer, 1 € = 1.000.000 µC). Preise pro 1 Mio. Tokens ⇒ Preis pro Token in µC = Euro-Preis. Kosten pro Request = `round_half_up(prompt × Preis_in + completion × Preis_out)` (BCMath).
 - **Reservierung:** Vor dem Upstream-Call werden die Maximalkosten reserviert (Input ≈ Zeichen/3, konservativ, + `max_tokens`; ohne Angabe wird `default_max_tokens` = 4096 erzwungen). Reicht das verfügbare Guthaben nicht → `402 insufficient_quota`. Atomar per `UPDATE … WHERE balance - reserved >= :x` – ohne Lock während des Upstream-Calls.
-- **Settlement:** Abgerechnet wird das `usage`-Objekt der Upstream-Antwort. Verbrauch FIFO nach Ablaufdatum über mehrere Guthaben-Posten (`lot_consumption`), Ledger-Eintrag + Usage-Record (inkl. Preis-Snapshot Einkauf/Verkauf) in derselben Transaktion; der Rest der Reservierung wird frei.
+- **Settlement:** Abgerechnet wird das `usage`-Objekt der Upstream-Antwort. Verbrauch FIFO nach Kaufdatum über mehrere Guthaben-Posten (`lot_consumption`), Ledger-Eintrag + Usage-Record (inkl. Preis-Snapshot Einkauf/Verkauf) in derselben Transaktion; der Rest der Reservierung wird frei.
 - **Streaming:** Upstream wird immer mit `stream_options.include_usage=true` angefragt; der Usage-Chunk wird nur weitergereicht, wenn der Kunde ihn selbst angefordert hat. **Fehlt die Usage oder bricht der Client ab**, werden die Output-Tokens aus dem gestreamten Text geschätzt (`ceil(Zeichen / 3)`, inkl. Reasoning-Text) und der Prompt mit der Reservierungsschätzung angesetzt; der Usage-Record wird mit `usage_estimated=true` markiert.
 - **Keine Abrechnung** bei Upstream-429 (wird mit `Retry-After` durchgereicht), 4xx/5xx, Timeouts, Verbindungsfehlern und Stream-Abbrüchen durch den Upstream.
 - **Unterdeckung:** Übersteigen die Ist-Kosten das Guthaben (zu niedrige Schätzung), wird der Fehlbetrag als negativer Saldo gebucht; weitere Requests sind dann gesperrt. Die nächste Aufladung gleicht ihn zuerst aus. Gleiches gilt für Chargebacks.
-- **Verfall:** Jede Aufladung ist ein eigener Posten, gültig 12 Monate. Der tägliche Job bucht Restbeträge als `expiry` aus.
+- **Kein Verfall:** Jede Aufladung ist ein eigener Posten und bleibt gültig, bis sie verbraucht ist. (Früher: 12 Monate; damals ausgebuchte Posten bleiben als `expiry` im Ledger sichtbar.)
 - **Rate-Limits:** pro API-Key (Default 60/min) und global pro Modell (380/min, OVH-Limit 400/min pro Projekt und Modell wird von allen Kunden geteilt).
 
 ## 8. Benachrichtigungen & Kunden-Webhooks
 
-- **80 %-Schwelle** (pro Kunde konfigurierbar): wenn Restguthaben ≤ 20 % des Saldos direkt nach der letzten Aufladung – genau einmal, Reset bei der nächsten Aufladung. Optional bei Saldo 0. Verfallserinnerungen 30/7 Tage vorher.
-- Kanäle: E-Mail und optional Kunden-Webhook (`PUT /api/v1/notification-settings`, Secret wird einmalig angezeigt). Events: `wallet.threshold_reached`, `wallet.depleted`, `credit.expiring`, `notification.test`.
+- **80 %-Schwelle** (pro Kunde konfigurierbar): wenn Restguthaben ≤ 20 % des Saldos direkt nach der letzten Aufladung – genau einmal, Reset bei der nächsten Aufladung. Optional bei Saldo 0.
+- Kanäle: E-Mail und optional Kunden-Webhook (`PUT /api/v1/notification-settings`, Secret wird einmalig angezeigt). Events: `wallet.threshold_reached`, `wallet.depleted`, `notification.test`.
 - Signatur: `X-Bluebot-Signature: t=<unix>,v1=<hex>` mit `v1 = HMAC-SHA256(secret, "<t>.<raw body>")`. Retries mit Backoff (30 s … 16 min, 6 Versuche), private Netze werden blockiert (SSRF-Schutz).
 
 ```php
@@ -220,7 +218,7 @@ composer cs          # PHP-CS-Fixer (Dry-Run)
 composer qa          # alles
 ```
 
-Abgedeckt u. a.: Kostenberechnung inkl. Aufschlag und Rundung, Reservierung/Settlement/Release, FIFO über mehrere Posten, Unterdeckung, Verfall-Job, Verfallserinnerungen, 80 %-Logik inkl. Reset, Paddle-Signatur, Registrierung (Verify, abgelaufener Token, Einmal-Token, keine E-Mail-Enumeration, Rate-Limit, Wegwerf-Domains), Inferenz mit `MockHttpClient` (Erfolg, Streaming mit/ohne Usage anhand eines echten OVH-Streams, Upstream-429/5xx/Verbindungsfehler ohne Abrechnung, 402), Paddle (Checkout-Erzeugung, doppelter Webhook → eine Gutschrift, manipulierte Preise/Beträge, Refund/Chargeback, Rechnung, Idempotency-Key), Admin-API, Kontolöschung sowie ein **Concurrency-Test** mit 8 parallelen Prozessen gegen MySQL (überprüft per Mutationstest).
+Abgedeckt u. a.: Kostenberechnung inkl. Aufschlag und Rundung, Reservierung/Settlement/Release, FIFO über mehrere Posten, Unterdeckung, kein Verfall, 80 %-Logik inkl. Reset, Paddle-Signatur, Registrierung (Verify, abgelaufener Token, Einmal-Token, keine E-Mail-Enumeration, Rate-Limit, Wegwerf-Domains), Inferenz mit `MockHttpClient` (Erfolg, Streaming mit/ohne Usage anhand eines echten OVH-Streams, Upstream-429/5xx/Verbindungsfehler ohne Abrechnung, 402), Paddle (Checkout-Erzeugung, doppelter Webhook → eine Gutschrift, manipulierte Preise/Beträge, Refund/Chargeback, Rechnung, Idempotency-Key), Admin-API, Kontolöschung sowie ein **Concurrency-Test** mit 8 parallelen Prozessen gegen MySQL (überprüft per Mutationstest).
 
 ## 10. Betrieb / Produktion
 
@@ -242,6 +240,6 @@ Abgedeckt u. a.: Kostenberechnung inkl. Aufschlag und Rundung, Reservierung/Sett
 
 ## 12. Rechtliche Hinweise (vor Go-live prüfen)
 
-- Der **Verfall von Prepaid-Guthaben nach 12 Monaten** muss in den AGB wirksam vereinbart sein. Gegenüber Privatkunden ist eine solche Klausel in Deutschland rechtlich umstritten und sollte vor dem Go-live juristisch geprüft werden.
+- Guthaben **verfällt nicht** – AGB, Preisseite und Website-Texte entsprechend anpassen (früher: 12 Monate).
 - **Widerrufsrecht** für Privatkunden bei digitalen Leistungen sowie **Preisangaben** (Bruttopreise für B2C) mit Paddle als Merchant of Record abstimmen.
 - Umgang mit Restguthaben bei Kontolöschung (derzeit: verfällt, Hinweis in der API-Antwort) in den AGB regeln.

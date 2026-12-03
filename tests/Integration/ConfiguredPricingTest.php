@@ -15,7 +15,7 @@ use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
  */
 final class ConfiguredPricingTest extends KernelTestCase
 {
-    public function testEmbeddingsAreChargedAtTwiceTheOvhPurchasePrice(): void
+    public function testEmbeddingsAreChargedAtThreeTimesTheOvhPurchasePrice(): void
     {
         self::bootKernel();
         $container = self::getContainer();
@@ -23,18 +23,18 @@ final class ConfiguredPricingTest extends KernelTestCase
         $model = $catalog->get('Qwen3-Embedding-8B');
         self::assertNotNull($model);
 
-        self::assertSame('2', $model->markupFactor);
+        self::assertSame('3', $model->markupFactor);
         self::assertSame('0.10', $model->costInputPer1m);
-        self::assertSame('0.2', $model->sellInputPer1m);
+        self::assertSame('0.3', $model->sellInputPer1m);
 
-        // 1M tokens: OVH bills 0.10 EUR, the wallet is debited 0.20 EUR
+        // 1M tokens: OVH bills 0.10 EUR, the wallet is debited 0.30 EUR
         $cost = (new CostCalculator())->calculate($model, 1_000_000, 0);
         self::assertSame(MicroCredits::fromDecimal('0.10'), $cost->purchase);
-        self::assertSame(MicroCredits::fromDecimal('0.20'), $cost->sell);
+        self::assertSame(MicroCredits::fromDecimal('0.30'), $cost->sell);
 
-        // a typical search query (~20 tokens): 2 µC purchase, 4 µC debited
+        // a typical search query (~20 tokens): 2 µC purchase, 6 µC debited
         $query = (new CostCalculator())->calculate($model, 20, 0);
         self::assertSame(2, $query->purchase);
-        self::assertSame(4, $query->sell);
+        self::assertSame(6, $query->sell);
     }
 }

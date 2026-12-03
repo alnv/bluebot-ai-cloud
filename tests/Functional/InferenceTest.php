@@ -29,12 +29,12 @@ final class InferenceTest extends ApiTestCase
 
         $this->api('POST', '/v1/embeddings', ['model' => 'Qwen3-Embedding-8B', 'input' => 'hello'], $c['key']);
         self::assertSame(200, $this->httpStatus());
-        self::assertSame('0.999800', $this->header('X-Credits-Remaining'));
+        self::assertSame('0.999700', $this->header('X-Credits-Remaining'));
 
         $this->api('POST', '/v1/chat/completions', ['model' => 'gpt-oss-120b', 'messages' => [['role' => 'user', 'content' => 'hi']]], $c['key']);
         self::assertSame(200, $this->httpStatus());
-        self::assertSame('0.999700', $this->header('X-Credits-Remaining'));
-        self::assertSame(999_700, $this->wallet($c['customer']->id)['balance']);
+        self::assertSame('0.999600', $this->header('X-Credits-Remaining'));
+        self::assertSame(999_600, $this->wallet($c['customer']->id)['balance']);
     }
 
     public function testEmbeddingsAreProxiedAndBilledFromProsearchWallet(): void
@@ -58,15 +58,15 @@ final class InferenceTest extends ApiTestCase
         self::assertSame(['hello', 'world'], $req['body']['input']);
         self::assertContains('Authorization: Bearer ovh-test-token', $req['headers']);
 
-        // 1000 tokens × 0.20 €/1M = 200 µC
+        // 1000 tokens × 0.30 €/1M = 300 µC
         $usage = $this->lastUsage($c['customer']->id);
-        self::assertSame(200, (int) $usage['cost']);
+        self::assertSame(300, (int) $usage['cost']);
         self::assertSame(100, (int) $usage['upstream_cost']);
         self::assertSame('embedding', $usage['wallet_type']);
         self::assertSame('inf_123', $usage['upstream_request_id']);
-        self::assertSame(1_000_000 - 200, $this->wallet($c['customer']->id)['balance']);
+        self::assertSame(1_000_000 - 300, $this->wallet($c['customer']->id)['balance']);
         self::assertSame(0, $this->wallet($c['customer']->id)['reserved']);
-        self::assertSame('0.999800', $this->header('X-Credits-Remaining'));
+        self::assertSame('0.999700', $this->header('X-Credits-Remaining'));
         self::assertNotNull($this->header('X-Request-Id'));
         self::assertNotNull($this->header('X-RateLimit-Limit'));
     }
@@ -233,7 +233,7 @@ final class InferenceTest extends ApiTestCase
         self::assertSame('prosearch', $byId['Qwen3-Embedding-8B']['wallet']);
         self::assertSame('0.16', $byId['gpt-oss-120b']['pricing']['input']);
         self::assertSame('0.8', $byId['gpt-oss-120b']['pricing']['output']);
-        self::assertSame('0.2', $byId['Qwen3-Embedding-8B']['pricing']['input']);
+        self::assertSame('0.3', $byId['Qwen3-Embedding-8B']['pricing']['input']);
     }
 
     public function testRevokedKeyIsRejected(): void

@@ -47,11 +47,8 @@ final class BillingQueries
             'available_micro' => $w['balance'] - $w['reserved'],
             'blocked' => $w['balance'] - $w['reserved'] <= 0,
         ];
-        $next = $this->db->fetchAssociative(
-            'SELECT expires_at, remaining_amount FROM credit_lot WHERE wallet_id = :w AND expired_at IS NULL AND remaining_amount > 0 ORDER BY expires_at LIMIT 1',
-            ['w' => $w['id']],
-        );
-        $data['next_expiry'] = false !== $next ? ['expires_at' => self::iso((string) $next['expires_at']), 'amount' => MicroCredits::toDecimal((int) $next['remaining_amount'])] : null;
+        // Credit does not expire; the field stays for API compatibility.
+        $data['next_expiry'] = null;
         if ($details) {
             $data['balance_after_last_topup'] = MicroCredits::toDecimal($w['balance_after_last_topup']);
             $data['last_topup_at'] = null !== $w['last_topup_at'] ? self::iso($w['last_topup_at']) : null;
@@ -66,7 +63,7 @@ final class BillingQueries
     public function lots(string $customerId, WalletType $type, bool $includeEmpty): array
     {
         $w = $this->wallets->getWallet($customerId, $type);
-        $sql = 'SELECT * FROM credit_lot WHERE wallet_id = :w'.($includeEmpty ? '' : ' AND expired_at IS NULL AND remaining_amount > 0').' ORDER BY expires_at, id';
+        $sql = 'SELECT * FROM credit_lot WHERE wallet_id = :w'.($includeEmpty ? '' : ' AND expired_at IS NULL AND remaining_amount > 0').' ORDER BY purchased_at, id';
 
         return array_map(static fn (array $l): array => [
             'id' => $l['id'],
@@ -76,7 +73,7 @@ final class BillingQueries
             'original_amount' => MicroCredits::toDecimal((int) $l['original_amount']),
             'remaining_amount' => MicroCredits::toDecimal((int) $l['remaining_amount']),
             'purchased_at' => self::iso((string) $l['purchased_at']),
-            'expires_at' => self::iso((string) $l['expires_at']),
+            'expires_at' => null !== $l['expires_at'] ? self::iso((string) $l['expires_at']) : null,
             'expired_at' => null !== $l['expired_at'] ? self::iso((string) $l['expired_at']) : null,
         ], $this->db->fetchAllAssociative($sql, ['w' => $w['id']]));
     }

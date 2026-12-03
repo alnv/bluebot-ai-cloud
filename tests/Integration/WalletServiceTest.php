@@ -76,10 +76,11 @@ final class WalletServiceTest extends KernelTestCase
 
     public function testFifoConsumptionAcrossLotsIsRecorded(): void
     {
-        self::mockTime('2026-11-25 10:00:00');
         $c = $this->createCustomer();
-        $late = $this->topup($c['customer']->id, WalletType::Prosearch, '10', new \DateTimeImmutable('2027-11-25 10:00:00'));
-        $early = $this->topup($c['customer']->id, WalletType::Prosearch, '0.5', new \DateTimeImmutable('2027-01-01 00:00:00'));
+        self::mockTime('2026-11-25 10:00:00');
+        $early = $this->topup($c['customer']->id, WalletType::Prosearch, '0.5');
+        self::mockTime('2026-11-26 10:00:00');
+        $late = $this->topup($c['customer']->id, WalletType::Prosearch, '10');
         $w = $this->wallet($c['customer']->id);
 
         $res = $this->wallets->reserve($w['id'], 2_000_000, null, 'r');
@@ -109,28 +110,24 @@ final class WalletServiceTest extends KernelTestCase
         $this->assertWalletConsistent($w['id']);
     }
 
-    public function testExpiryJobBooksRemainingAmount(): void
+    public function testCreditNeverExpires(): void
     {
         self::mockTime('2026-01-01 00:00:00');
         $c = $this->createCustomer();
-        $lot = $this->topup($c['customer']->id, WalletType::Prosearch, '10'); // expires 2027-01-01
-        $other = $this->topup($c['customer']->id, WalletType::Prosearch, '5', new \DateTimeImmutable('2027-06-01'));
+        $lot = $this->topup($c['customer']->id, WalletType::Prosearch, '10');
         $w = $this->wallet($c['customer']->id);
         $this->wallets->settle($this->wallets->reserve($w['id'], 3_000_000, null, 'r'), $w['id'], $this->usage($c['customer']->id, 3_000_000));
-        self::assertSame('2027-01-01 00:00:00', $this->db->fetchOne('SELECT expires_at FROM credit_lot WHERE id = ?', [$lot]));
+        self::assertNull($this->db->fetchOne('SELECT expires_at FROM credit_lot WHERE id = ?', [$lot]));
+        self::assertNotContains('expire-lots', JobRunner::JOBS);
 
-        self::mockTime('2026-12-31 23:59:59');
-        self::assertSame(['lots' => 0, 'amount' => 0], self::getContainer()->get(JobRunner::class)->run('expire-lots'));
+        self::mockTime('2031-01-01 00:00:00');
+        foreach (JobRunner::JOBS as $job) {
+            self::getContainer()->get(JobRunner::class)->run($job);
+        }
 
-        self::mockTime('2027-01-01 00:00:01');
-        self::assertSame(['lots' => 1, 'amount' => 7_000_000], self::getContainer()->get(JobRunner::class)->run('expire-lots'));
-        self::assertSame(['lots' => 0, 'amount' => 0], self::getContainer()->get(JobRunner::class)->run('expire-lots'), 'idempotent');
-
-        self::assertSame(5_000_000, $this->wallet($c['customer']->id)['balance']);
-        $entry = $this->db->fetchAssociative("SELECT * FROM ledger_entry WHERE wallet_id = ? AND type = 'expiry'", [$w['id']]);
-        self::assertIsArray($entry);
-        self::assertSame(-7_000_000, (int) $entry['amount']);
-        self::assertSame(5_000_000, (int) $this->db->fetchOne('SELECT remaining_amount FROM credit_lot WHERE id = ?', [$other]));
+        self::assertSame(7_000_000, $this->wallet($c['customer']->id)['balance']);
+        self::assertSame(7_000_000, (int) $this->db->fetchOne('SELECT remaining_amount FROM credit_lot WHERE id = ?', [$lot]));
+        self::assertSame(0, (int) $this->db->fetchOne("SELECT COUNT(*) FROM ledger_entry WHERE wallet_id = ? AND type = 'expiry'", [$w['id']]));
         $this->assertWalletConsistent($w['id']);
     }
 

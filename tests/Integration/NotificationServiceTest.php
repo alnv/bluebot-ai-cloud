@@ -97,39 +97,4 @@ final class NotificationServiceTest extends KernelTestCase
         $this->spend($id, 5_000_000);
         self::assertSame(['threshold'], self::getContainer()->get(NotificationService::class)->checkWallet($this->wallet($id)['id']));
     }
-
-    public function testExpiryRemindersAt30And7DaysOnlyOnceEach(): void
-    {
-        self::mockTime('2026-01-01 12:00:00');
-        $c = $this->createCustomer();
-        $id = $c['customer']->id;
-        $this->topup($id, WalletType::Prosearch, '10'); // expires 2027-01-01 12:00
-        $svc = self::getContainer()->get(NotificationService::class);
-
-        self::mockTime('2026-12-01 11:59:00'); // 31 days before
-        self::assertSame(0, $svc->sendExpiryReminders());
-        self::mockTime('2026-12-02 12:00:00'); // 30 days before
-        self::assertSame(1, $svc->sendExpiryReminders());
-        self::assertSame(0, $svc->sendExpiryReminders(), 'not twice');
-        self::mockTime('2026-12-20 12:00:00');
-        self::assertSame(0, $svc->sendExpiryReminders());
-        self::mockTime('2026-12-25 12:00:00'); // 7 days before
-        self::assertSame(1, $svc->sendExpiryReminders());
-        self::assertSame(0, $svc->sendExpiryReminders());
-
-        $subjects = array_values(array_filter($this->mails(), static fn (string $s) => str_contains($s, 'verfällt')));
-        self::assertCount(2, $subjects);
-        self::assertStringContainsString('30 Tagen', $subjects[0]);
-        self::assertStringContainsString('7 Tagen', $subjects[1]);
-    }
-
-    public function testEmptyLotsGetNoReminder(): void
-    {
-        self::mockTime('2026-01-01 12:00:00');
-        $c = $this->createCustomer();
-        $this->topup($c['customer']->id, WalletType::Prosearch, '1');
-        $this->spend($c['customer']->id, 1_000_000);
-        self::mockTime('2026-12-30 12:00:00');
-        self::assertSame(0, self::getContainer()->get(NotificationService::class)->sendExpiryReminders());
-    }
 }

@@ -6,11 +6,9 @@ namespace App\MessageHandler;
 
 use App\Message\CheckWalletThreshold;
 use App\Message\DeliverCustomerWebhook;
-use App\Message\ExpireCreditLots;
 use App\Message\ProcessPaddleEvent;
 use App\Message\PurgeStaleData;
 use App\Message\ReleaseOrphanReservations;
-use App\Message\SendExpiryReminders;
 use App\Service\Billing\PaddleEventProcessor;
 use App\Service\Maintenance\JobRunner;
 use App\Service\Notification\CustomerWebhookSender;
@@ -49,18 +47,6 @@ final class AppMessageHandlers
     public function releaseOrphans(ReleaseOrphanReservations $m): void
     {
         $this->jobs->run('release-orphans');
-    }
-
-    #[AsMessageHandler]
-    public function expireLots(ExpireCreditLots $m): void
-    {
-        $this->jobs->run('expire-lots');
-    }
-
-    #[AsMessageHandler]
-    public function expiryReminders(SendExpiryReminders $m): void
-    {
-        $this->jobs->run('expiry-reminders');
     }
 
     #[AsMessageHandler]

@@ -6,7 +6,6 @@ namespace App\Service\Maintenance;
 
 use App\Service\Account\RegistrationService;
 use App\Service\Idempotency\IdempotencyService;
-use App\Service\Notification\NotificationService;
 use App\Service\Wallet\WalletService;
 use Doctrine\DBAL\Connection;
 use Psr\Clock\ClockInterface;
@@ -17,12 +16,11 @@ use Psr\Log\LoggerInterface;
  */
 final class JobRunner
 {
-    public const JOBS = ['release-orphans', 'expire-lots', 'expiry-reminders', 'purge'];
+    public const JOBS = ['release-orphans', 'purge'];
 
     /** @param array{usage_records_days: int} $retentionConfig */
     public function __construct(
         private readonly WalletService $wallets,
-        private readonly NotificationService $notifications,
         private readonly RegistrationService $registration,
         private readonly IdempotencyService $idempotency,
         private readonly Connection $db,
@@ -37,30 +35,12 @@ final class JobRunner
     {
         $result = match ($job) {
             'release-orphans' => ['released' => $this->wallets->releaseOrphans()],
-            'expire-lots' => $this->expireLots(),
-            'expiry-reminders' => ['sent' => $this->notifications->sendExpiryReminders()],
             'purge' => $this->purge(),
             default => throw new \InvalidArgumentException(\sprintf('Unknown job "%s". Available: %s', $job, implode(', ', self::JOBS))),
         };
         $this->logger->info('Job {job} finished.', ['job' => $job] + $result);
 
         return $result;
-    }
-
-    /** @return array<string, int> */
-    private function expireLots(): array
-    {
-        $lots = 0;
-        $amount = 0;
-        do {
-            $ids = $this->wallets->findExpiredLotIds();
-            foreach ($ids as $id) {
-                $amount += $this->wallets->expireLot($id);
-                ++$lots;
-            }
-        } while (\count($ids) >= 500);
-
-        return ['lots' => $lots, 'amount' => $amount];
     }
 
     /** @return array<string, int> */

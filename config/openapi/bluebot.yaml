@@ -192,13 +192,13 @@ nelmio_api_doc:
             /api/v1/wallets/{type}:
                 get:
                     tags: [Wallets]
-                    summary: Shared wallet incl. credit lots and next expiry (text and embedding are aliases)
+                    summary: Shared wallet incl. credit lots (text and embedding are aliases); credit does not expire
                     parameters: [ { name: type, in: path, required: true, schema: { type: string, enum: [prosearch, text, embedding] } } ]
                     responses: { '200': { description: Wallet, content: { application/json: { schema: { $ref: '#/components/schemas/Wallet' } } } } }
             /api/v1/wallets/{type}/lots:
                 get:
                     tags: [Wallets]
-                    summary: Credit lots with remaining amount and expiry (12 months after purchase)
+                    summary: Credit lots with remaining amount (credit does not expire)
                     parameters: [ { name: type, in: path, required: true, schema: { type: string, enum: [prosearch, text, embedding] } }, { name: include_empty, in: query, schema: { type: boolean } } ]
                     responses: { '200': { description: Lots, content: { application/json: { schema: { type: object, properties: { data: { type: array, items: { $ref: '#/components/schemas/CreditLot' } } } } } } } }
             /api/v1/wallets/{type}/ledger:
@@ -340,8 +340,8 @@ nelmio_api_doc:
                 Customer: { type: object, properties: { id: { type: string }, email: { type: string }, status: { type: string, enum: [pending, active, suspended, deleted] }, customer_type: { type: string }, name: { type: string }, company_name: { type: string, nullable: true }, vat_id: { type: string, nullable: true }, billing_address: { $ref: '#/components/schemas/Address' } } }
                 ApiKey: { type: object, properties: { id: { type: string }, name: { type: string }, prefix: { type: string }, scopes: { type: array, items: { $ref: '#/components/schemas/Scope' } }, created_at: { type: string, format: date-time }, expires_at: { type: string, nullable: true }, last_used_at: { type: string, nullable: true }, revoked_at: { type: string, nullable: true } } }
                 ApiKeyWithSecret: { allOf: [ { $ref: '#/components/schemas/ApiKey' }, { type: object, properties: { key: { type: string, example: 'sk_live_…' } } } ] }
-                Wallet: { type: object, properties: { type: { type: string }, currency: { type: string }, balance: { $ref: '#/components/schemas/Money' }, reserved: { $ref: '#/components/schemas/Money' }, available: { $ref: '#/components/schemas/Money' }, blocked: { type: boolean }, next_expiry: { type: object, nullable: true }, lots: { type: array, items: { $ref: '#/components/schemas/CreditLot' } } } }
-                CreditLot: { type: object, properties: { id: { type: string }, source: { type: string }, original_amount: { $ref: '#/components/schemas/Money' }, remaining_amount: { $ref: '#/components/schemas/Money' }, purchased_at: { type: string }, expires_at: { type: string } } }
+                Wallet: { type: object, properties: { type: { type: string }, currency: { type: string }, balance: { $ref: '#/components/schemas/Money' }, reserved: { $ref: '#/components/schemas/Money' }, available: { $ref: '#/components/schemas/Money' }, blocked: { type: boolean }, next_expiry: { type: object, nullable: true, deprecated: true, description: 'Always null: credit does not expire.' }, lots: { type: array, items: { $ref: '#/components/schemas/CreditLot' } } } }
+                CreditLot: { type: object, properties: { id: { type: string }, source: { type: string }, original_amount: { $ref: '#/components/schemas/Money' }, remaining_amount: { $ref: '#/components/schemas/Money' }, purchased_at: { type: string }, expires_at: { type: string, nullable: true, description: 'Always null for new credit; only set on lots expired under the former 12-month rule.' } } }
                 LedgerPage: { type: object, properties: { data: { type: array, items: { type: object, properties: { id: { type: string }, type: { type: string }, amount: { $ref: '#/components/schemas/Money' }, balance_after: { $ref: '#/components/schemas/Money' }, reference: { type: object }, metadata: { type: object }, created_at: { type: string } } } }, has_more: { type: boolean }, next_cursor: { type: string, nullable: true } } }
                 UsageRecord: { type: object, properties: { id: { type: string }, model: { type: string }, wallet: { type: string }, status: { type: string }, stream: { type: boolean }, prompt_tokens: { type: integer }, completion_tokens: { type: integer }, usage_estimated: { type: boolean }, cost: { $ref: '#/components/schemas/Money' }, prices: { type: object }, request_id: { type: string }, latency_ms: { type: integer }, created_at: { type: string } } }
                 Topup: { type: object, properties: { id: { type: string }, status: { type: string }, wallet: { type: string }, package_id: { type: string }, amount: { $ref: '#/components/schemas/Money' }, checkout_url: { type: string, nullable: true }, created_at: { type: string } } }

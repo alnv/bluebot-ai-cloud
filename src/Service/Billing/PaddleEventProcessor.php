@@ -177,12 +177,7 @@ final class PaddleEventProcessor
                 if ($amount <= 0) {
                     return null;
                 }
-                $lotExpiry = $db->fetchOne('SELECT expires_at FROM credit_lot WHERE id = :id', ['id' => $topup['credit_lot_id']]);
-                $expiresAt = \is_string($lotExpiry) ? new \DateTimeImmutable($lotExpiry) : null;
-                if (null !== $expiresAt && $expiresAt <= $this->clock->now()) {
-                    $expiresAt = $this->clock->now()->modify('+1 day');
-                }
-                $this->wallets->credit($wallet['id'], $amount, LedgerType::ChargebackReverse, 'adjustment', (string) $topup['id'], 'paddle_adjustment', $adjId, $meta, $expiresAt);
+                $this->wallets->credit($wallet['id'], $amount, LedgerType::ChargebackReverse, 'adjustment', (string) $topup['id'], 'paddle_adjustment', $adjId, $meta);
                 $refunded -= $amount;
             } else {
                 $amount = min($amount, (int) $topup['amount'] - $refunded);

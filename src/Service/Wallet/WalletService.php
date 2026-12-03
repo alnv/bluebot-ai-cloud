@@ -29,7 +29,7 @@ final class WalletService
     private const DT = 'Y-m-d H:i:s';
 
     /**
-     * @param array{expiry_months: int, reservation_ttl_seconds: int} $creditsConfig
+     * @param array{reservation_ttl_seconds: int} $creditsConfig
      */
     public function __construct(
         private readonly Connection $db,
@@ -202,14 +202,13 @@ final class WalletService
         string $referenceType,
         string $referenceId,
         array $metadata = [],
-        ?\DateTimeImmutable $expiresAt = null,
     ): array {
         if ($amount <= 0) {
             throw new \InvalidArgumentException('Credit amount must be positive.');
         }
         $isTopup = LedgerType::Topup === $type;
 
-        $result = $this->db->transactional(function (Connection $db) use ($walletId, $amount, $type, $source, $topupId, $referenceType, $referenceId, $metadata, $expiresAt, $isTopup): array {
+        $result = $this->db->transactional(function (Connection $db) use ($walletId, $amount, $type, $source, $topupId, $referenceType, $referenceId, $metadata, $isTopup): array {
             $wallet = $db->fetchAssociative('SELECT id, balance FROM wallet WHERE id = :id FOR UPDATE', ['id' => $walletId]);
             if (false === $wallet) {
                 throw new \RuntimeException('Wallet not found.');
@@ -218,7 +217,6 @@ final class WalletService
             $debtCovered = $balance < 0 ? min(-$balance, $amount) : 0;
             $balanceAfter = $balance + $amount;
             $now = $this->clock->now();
-            $expiresAt ??= $now->modify(\sprintf('+%d months', $this->creditsConfig['expiry_months']));
 
             $lotId = Uuid::v7()->toRfc4122();
             $db->insert('credit_lot', [
@@ -229,7 +227,7 @@ final class WalletService
                 'original_amount' => $amount,
                 'remaining_amount' => $amount - $debtCovered,
                 'purchased_at' => $now->format(self::DT),
-                'expires_at' => $expiresAt->format(self::DT),
+                'expires_at' => null, // credit does not expire
                 'reminders_sent' => '[]',
             ]);
             $ledgerId = $this->insertLedger($db, $walletId, $type, $amount, $balanceAfter, $referenceType, $referenceId, $metadata + ($debtCovered > 0 ? ['debt_settled' => $debtCovered] : []));
@@ -311,43 +309,6 @@ final class WalletService
         return $result;
     }
 
-    /** Books the remaining amount of an expired lot as "expiry". Returns the expired amount. */
-    public function expireLot(string $lotId): int
-    {
-        return $this->db->transactional(function (Connection $db) use ($lotId): int {
-            $lot = $db->fetchAssociative('SELECT id, wallet_id FROM credit_lot WHERE id = :id', ['id' => $lotId]);
-            if (false === $lot) {
-                return 0;
-            }
-            // Lock order: wallet before lots (same as settle/debit) to avoid deadlocks.
-            $wallet = $db->fetchAssociative('SELECT id, balance FROM wallet WHERE id = :id FOR UPDATE', ['id' => $lot['wallet_id']]);
-            $lot = $db->fetchAssociative('SELECT * FROM credit_lot WHERE id = :id FOR UPDATE', ['id' => $lotId]);
-            if (false === $wallet || false === $lot || null !== $lot['expired_at'] || $lot['expires_at'] > $this->now()) {
-                return 0;
-            }
-            $amount = (int) $lot['remaining_amount'];
-            $db->executeStatement('UPDATE credit_lot SET remaining_amount = 0, expired_at = :now WHERE id = :id', ['now' => $this->now(), 'id' => $lotId]);
-            if ($amount > 0) {
-                $balanceAfter = (int) $wallet['balance'] - $amount;
-                $ledgerId = $this->insertLedger($db, (string) $wallet['id'], LedgerType::Expiry, -$amount, $balanceAfter, 'credit_lot', $lotId, ['expires_at' => $lot['expires_at']]);
-                $this->insertConsumption($db, $ledgerId, $lotId, $amount);
-                $db->executeStatement('UPDATE wallet SET balance = :b WHERE id = :id', ['b' => $balanceAfter, 'id' => $wallet['id']]);
-            }
-
-            return $amount;
-        });
-    }
-
-    /** @return list<string> ids of lots that are due for expiry */
-    public function findExpiredLotIds(int $limit = 500): array
-    {
-        /** @var list<string> */
-        return $this->db->fetchFirstColumn(
-            'SELECT id FROM credit_lot WHERE expired_at IS NULL AND expires_at <= :now ORDER BY expires_at LIMIT '.max(1, $limit),
-            ['now' => $this->now()],
-        );
-    }
-
     /** Releases reservations whose TTL elapsed (e.g. after a crash). Returns the number of released reservations. */
     public function releaseOrphans(int $limit = 500): int
     {
@@ -392,11 +353,11 @@ final class WalletService
     private function lockLots(Connection $db, string $walletId): array
     {
         $rows = $db->fetchAllAssociative(
-            'SELECT id, remaining_amount, expires_at FROM credit_lot WHERE wallet_id = :w AND expired_at IS NULL AND remaining_amount > 0 ORDER BY expires_at, id FOR UPDATE',
+            'SELECT id, remaining_amount, purchased_at FROM credit_lot WHERE wallet_id = :w AND expired_at IS NULL AND remaining_amount > 0 ORDER BY purchased_at, id FOR UPDATE',
             ['w' => $walletId],
         );
 
-        return array_map(static fn (array $r): LotBalance => new LotBalance((string) $r['id'], (int) $r['remaining_amount'], new \DateTimeImmutable((string) $r['expires_at'])), $rows);
+        return array_map(static fn (array $r): LotBalance => new LotBalance((string) $r['id'], (int) $r['remaining_amount'], new \DateTimeImmutable((string) $r['purchased_at'])), $rows);
     }
 
     /** @param array<string, mixed> $metadata */

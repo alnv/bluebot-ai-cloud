@@ -86,18 +86,6 @@ final class AppMailer
             TXT);
     }
 
-    public function sendExpiryReminder(Customer $customer, string $walletType, int $amount, \DateTimeImmutable $expiresAt, int $days): void
-    {
-        $eur = MicroCredits::toDecimal($amount);
-        $date = $expiresAt->format('d.m.Y H:i').' UTC';
-        $this->send($this->recipient($customer), \sprintf('Guthaben verfällt in %d Tagen', $days), <<<TXT
-            Hallo {$customer->name},
-
-            {$eur} EUR Guthaben in Ihrem Wallet "{$walletType}" verfallen am {$date}.
-            Details: GET {$this->publicUrl}/api/v1/wallets/{$walletType}/lots
-            TXT);
-    }
-
     public function sendTest(Customer $customer): void
     {
         $this->send($this->recipient($customer), 'Testbenachrichtigung', "Hallo {$customer->name},\n\ndies ist eine Testbenachrichtigung von {$this->appName}.\n");

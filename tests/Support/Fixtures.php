@@ -44,12 +44,12 @@ trait Fixtures
         return ['customer' => $customer, 'key' => $plain, 'key_id' => $key->id];
     }
 
-    protected function topup(string $customerId, WalletType $type, string $eur, ?\DateTimeImmutable $expiresAt = null): string
+    protected function topup(string $customerId, WalletType $type, string $eur): string
     {
         $wallets = static::getContainer()->get(WalletService::class);
         $wallet = $wallets->getWallet($customerId, $type);
 
-        return $wallets->credit($wallet['id'], MicroCredits::fromDecimal($eur), LedgerType::Topup, 'topup', null, 'test', Uuid::v4()->toRfc4122(), [], $expiresAt)['lot_id'];
+        return $wallets->credit($wallet['id'], MicroCredits::fromDecimal($eur), LedgerType::Topup, 'topup', null, 'test', Uuid::v4()->toRfc4122())['lot_id'];
     }
 
     /** @return array{id: string, balance: int, reserved: int, balance_after_last_topup: int, threshold_notified_at: ?string, zero_notified_at: ?string} */

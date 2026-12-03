@@ -137,10 +137,10 @@ final class AccountAdminTest extends ApiTestCase
         self::assertSame(100, $next['data'][0]['prompt_tokens']);
         $agg = $this->api('GET', '/api/v1/usage?group_by=model', null, $key);
         self::assertSame(300, $agg['data'][0]['prompt_tokens']);
-        self::assertSame('0.000060', $agg['data'][0]['cost']);
+        self::assertSame('0.000090', $agg['data'][0]['cost']);
         $one = $this->api('GET', '/api/v1/usage/'.$list['data'][0]['id'], null, $key);
         self::assertSame('embedding', $one['wallet']);
-        self::assertSame('2', $one['prices']['markup_factor']);
+        self::assertSame('3', $one['prices']['markup_factor']);
         $this->api('GET', '/api/v1/usage/'.$list['data'][0]['id'], null, $this->createCustomer()['key']);
         self::assertSame(404, $this->httpStatus(), 'not visible for other customers');
 

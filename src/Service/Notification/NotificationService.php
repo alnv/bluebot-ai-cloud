@@ -16,14 +16,13 @@ use Symfony\Component\Messenger\MessageBusInterface;
 use Symfony\Component\Uid\Uuid;
 
 /**
- * 80 % / zero balance notifications and expiry reminders. Every trigger is claimed with a conditional UPDATE,
+ * 80 % / zero balance notifications. Every trigger is claimed with a conditional UPDATE,
  * so parallel workers send each notification exactly once.
  */
 final class NotificationService
 {
     private const DT = 'Y-m-d H:i:s';
 
-    /** @param array{expiry_reminder_days: list<int>} $creditsConfig */
     public function __construct(
         private readonly Connection $db,
         private readonly EntityManagerInterface $em,
@@ -31,7 +30,6 @@ final class NotificationService
         private readonly AppMailer $mailer,
         private readonly MessageBusInterface $bus,
         private readonly ClockInterface $clock,
-        private readonly array $creditsConfig,
     ) {
     }
 
@@ -66,61 +64,6 @@ final class NotificationService
         }
 
         return $sent;
-    }
-
-    /** Sends 30/7-day reminders for lots with remaining credit. Returns the number of reminders sent. */
-    public function sendExpiryReminders(): int
-    {
-        $days = $this->creditsConfig['expiry_reminder_days'];
-        if ([] === $days) {
-            return 0;
-        }
-        rsort($days);
-        $now = $this->clock->now();
-        $lots = $this->db->fetchAllAssociative(
-            'SELECT l.id FROM credit_lot l WHERE l.expired_at IS NULL AND l.remaining_amount > 0 AND l.expires_at > :now AND l.expires_at <= :horizon',
-            ['now' => $now->format(self::DT), 'horizon' => $now->modify(\sprintf('+%d days', $days[0]))->format(self::DT)],
-        );
-        $count = 0;
-        foreach ($lots as $lot) {
-            $reminder = $this->db->transactional(function (Connection $db) use ($lot, $days, $now): ?array {
-                $l = $db->fetchAssociative('SELECT l.*, w.type AS wallet_type, w.customer_id FROM credit_lot l JOIN wallet w ON w.id = l.wallet_id WHERE l.id = :id FOR UPDATE', ['id' => $lot['id']]);
-                if (false === $l || (int) $l['remaining_amount'] <= 0) {
-                    return null;
-                }
-                $expires = new \DateTimeImmutable((string) $l['expires_at']);
-                /** @var list<int> $sent */
-                $sent = json_decode((string) $l['reminders_sent'], true) ?: [];
-                $applicable = array_values(array_filter($days, static fn (int $d): bool => $expires <= $now->modify(\sprintf('+%d days', $d))));
-                $unsent = array_diff($applicable, $sent);
-                if ([] === $unsent) {
-                    return null;
-                }
-                $db->executeStatement('UPDATE credit_lot SET reminders_sent = :r WHERE id = :id', ['r' => json_encode(array_values(array_unique(array_merge($sent, $applicable)))), 'id' => $l['id']]);
-
-                return ['lot' => $l, 'days' => min($unsent), 'expires' => $expires];
-            });
-            if (null === $reminder) {
-                continue;
-            }
-            $customer = $this->em->find(Customer::class, $reminder['lot']['customer_id']);
-            if (null === $customer || Customer::STATUS_DELETED === $customer->status) {
-                continue;
-            }
-            $amount = (int) $reminder['lot']['remaining_amount'];
-            $this->mailer->sendExpiryReminder($customer, (string) $reminder['lot']['wallet_type'], $amount, $reminder['expires'], (int) $reminder['days']);
-            $this->webhook($customer, 'credit.expiring', [
-                'wallet' => $reminder['lot']['wallet_type'],
-                'lot_id' => $reminder['lot']['id'],
-                'remaining' => MicroCredits::toDecimal($amount),
-                'expires_at' => $reminder['expires']->format(\DATE_ATOM),
-                'days_before' => $reminder['days'],
-            ]);
-            $this->log($customer->id, 'expiry_'.$reminder['days'], (string) $reminder['lot']['id']);
-            ++$count;
-        }
-
-        return $count;
     }
 
     public function sendTest(Customer $customer): void

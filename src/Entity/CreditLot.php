@@ -10,7 +10,6 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 #[ORM\Table(name: 'credit_lot')]
 #[ORM\Index(name: 'idx_lot_wallet_expiry', columns: ['wallet_id', 'remaining_amount', 'expires_at'])]
-#[ORM\Index(name: 'idx_lot_expiry', columns: ['expires_at', 'remaining_amount'])]
 #[ORM\Index(name: 'idx_lot_topup', columns: ['topup_id'])]
 class CreditLot
 {
@@ -37,8 +36,9 @@ class CreditLot
     #[ORM\Column]
     public \DateTimeImmutable $purchasedAt;
 
-    #[ORM\Column]
-    public \DateTimeImmutable $expiresAt;
+    /** Credit does not expire. Only lots expired under the former 12-month rule still carry a date. */
+    #[ORM\Column(nullable: true)]
+    public ?\DateTimeImmutable $expiresAt = null;
 
     #[ORM\Column(nullable: true)]
     public ?\DateTimeImmutable $expiredAt = null;
