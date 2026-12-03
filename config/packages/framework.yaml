@@ -2,6 +2,9 @@ framework:
     secret: '%env(APP_SECRET)%'
     # Sessions are only used by the admin dashboard (/dashboard); the API firewalls are stateless.
     session:
+        # Own directory instead of php.ini's save_path (often not writable / outside open_basedir on servers).
+        handler_id: session.handler.native_file
+        save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'
         name: bb_dashboard
         cookie_secure: auto
         cookie_httponly: true
