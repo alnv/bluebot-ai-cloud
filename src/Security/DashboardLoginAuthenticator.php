@@ -26,10 +26,14 @@ final class DashboardLoginAuthenticator extends AbstractLoginFormAuthenticator
     public const MIN_PASSWORD_LENGTH = 12;
     public const USERNAME = 'admin';
 
+    private readonly string $password;
+
     public function __construct(
-        #[Autowire('%app.dashboard_password%')] private readonly string $password,
+        #[Autowire('%app.dashboard_password%')] string $password,
         private readonly UrlGeneratorInterface $urls,
     ) {
+        // Tolerate stray whitespace / Windows line endings from the env file.
+        $this->password = trim($password);
     }
 
     public function authenticate(Request $request): Passport
