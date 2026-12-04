@@ -21,11 +21,10 @@ use Symfony\Component\Routing\Attribute\Route;
 final class TopupController extends AbstractApiController
 {
     public function __construct(
-        private readonly TopupService        $topups,
+        private readonly TopupService $topups,
         private readonly TopupPackageCatalog $packages,
-        private readonly IdempotencyService  $idempotency,
-    )
-    {
+        private readonly IdempotencyService $idempotency,
+    ) {
     }
 
     #[Route('/topup-packages', methods: ['GET'])]
@@ -54,16 +53,16 @@ final class TopupController extends AbstractApiController
     {
         $user = $this->requireScope(Scope::BillingWrite->value);
 
-        return $this->idempotency->run($request, 'customer:' . $user->customerId, function () use ($request): JsonResponse {
+        return $this->idempotency->run($request, 'customer:'.$user->customerId, function () use ($request): JsonResponse {
             $in = JsonInput::fromRequest($request);
             $packageId = $in->string('package_id', true, 50);
             $wallet = $in->string('wallet', false, 20);
             $in->assertValid();
-            $package = $this->packages->get((string)$packageId);
+            $package = $this->packages->get((string) $packageId);
             if (null !== $package && null !== $wallet && WalletType::fromIdentifier($wallet) !== $package->wallet) {
                 throw ApiException::validation(['wallet' => [\sprintf('Package %s belongs to wallet "%s".', $package->id, $package->wallet->value)]]);
             }
-            $topup = $this->topups->create($this->customer(), (string)$packageId);
+            $topup = $this->topups->create($this->customer(), (string) $packageId);
 
             return $this->ok(TopupService::toArray($topup), 201);
         });
@@ -79,10 +78,10 @@ final class TopupController extends AbstractApiController
             ->orderBy('t.id', 'DESC')
             ->setMaxResults($limit + 1);
         if ($after = $request->query->get('starting_after')) {
-            $qb->andWhere('t.id < :after')->setParameter('after', (string)$after);
+            $qb->andWhere('t.id < :after')->setParameter('after', (string) $after);
         }
         if ($status = $request->query->get('status')) {
-            $qb->andWhere('t.status = :s')->setParameter('s', (string)$status);
+            $qb->andWhere('t.status = :s')->setParameter('s', (string) $status);
         }
         /** @var list<Topup> $rows */
         $rows = $qb->getQuery()->getResult();
@@ -91,7 +90,7 @@ final class TopupController extends AbstractApiController
 
         return $this->ok([
             'object' => 'list',
-            'data' => array_map(static fn(Topup $t) => TopupService::toArray($t), $rows),
+            'data' => array_map(static fn (Topup $t) => TopupService::toArray($t), $rows),
             'has_more' => $hasMore,
             'next_cursor' => $hasMore && [] !== $rows ? $rows[array_key_last($rows)]->id : null,
         ]);

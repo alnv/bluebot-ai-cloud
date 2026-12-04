@@ -128,6 +128,8 @@ final class InferenceProxy
             walletType: $endpoint->value,
             requestId: $requestId,
             stream: $stream,
+            notificationThresholdPercent: $user->notificationThresholdPercent,
+            notifyOnZero: $user->notifyOnZero,
         );
         $ctx = new ProxyContext($model, $usage, $reservationId, $wallet['id'], $promptEstimate, hrtime(true));
 

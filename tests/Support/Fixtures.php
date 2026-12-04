@@ -64,8 +64,10 @@ trait Fixtures
         $db = static::getContainer()->get('doctrine.dbal.default_connection');
         $balance = (int) $db->fetchOne('SELECT balance FROM wallet WHERE id = ?', [$walletId]);
         $lots = (int) $db->fetchOne('SELECT COALESCE(SUM(remaining_amount), 0) FROM credit_lot WHERE wallet_id = ? AND expired_at IS NULL', [$walletId]);
-        $ledger = (int) $db->fetchOne('SELECT COALESCE(SUM(amount), 0) FROM ledger_entry WHERE wallet_id = ?', [$walletId]);
-        $last = $db->fetchOne('SELECT balance_after FROM ledger_entry WHERE wallet_id = ? ORDER BY id DESC LIMIT 1', [$walletId]);
+        // Archived usage bookings are only kept as monthly sums.
+        $ledger = (int) $db->fetchOne('SELECT COALESCE(SUM(amount), 0) FROM ledger_entry WHERE wallet_id = ?', [$walletId])
+            + (int) $db->fetchOne('SELECT COALESCE(SUM(amount), 0) FROM ledger_summary WHERE wallet_id = ?', [$walletId]);
+        $last = $db->fetchOne('SELECT balance_after FROM (SELECT id, balance_after FROM ledger_entry WHERE wallet_id = ? UNION ALL SELECT id, balance_after FROM ledger_summary WHERE wallet_id = ?) x ORDER BY id DESC LIMIT 1', [$walletId, $walletId]);
         \PHPUnit\Framework\Assert::assertSame($ledger, $balance, 'Σ ledger = balance');
         if (false !== $last) {
             \PHPUnit\Framework\Assert::assertSame((int) $last, $balance, 'last balance_after = balance');

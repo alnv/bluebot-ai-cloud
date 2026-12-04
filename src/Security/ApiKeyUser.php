@@ -13,6 +13,8 @@ final class ApiKeyUser implements UserInterface
         public readonly string $customerId,
         public readonly string $apiKeyId,
         public readonly array $scopes,
+        public readonly ?int $notificationThresholdPercent = null,
+        public readonly ?bool $notifyOnZero = null,
     ) {
     }
 

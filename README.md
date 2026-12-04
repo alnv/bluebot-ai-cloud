@@ -102,6 +102,8 @@ Umgesetzte Sicherheitsprüfungen beim Webhook: HMAC-SHA256-Signatur (`ts:rawBody
 |---|---|---|
 | Verwaiste Reservierungen freigeben | jede Minute | `php bin/console app:jobs:run release-orphans` |
 | Unbestätigte Konten, alte Idempotency-/Usage-Daten löschen | täglich 03:30 | `app:jobs:run purge` |
+| Ledger-Archiv: Verbrauchsbuchungen älter als 6 volle Monate als Datei sichern, zu Monatssummen (`ledger_summary`) verdichten und aus der DB löschen | monatlich am 2., 04:00 UTC | `app:jobs:run archive-ledger` |
+| Archivdateien löschen, deren Monat älter als 24 Monate ist (Summen bleiben) | monatlich am 2., 04:30 UTC | `app:jobs:run purge-ledger-archive` |
 
 Ohne Scheduler-Worker alternativ per Cron: `* * * * * php bin/console app:jobs:run release-orphans` usw. Fehlgeschlagene Nachrichten: `messenger:failed:show` / `messenger:failed:retry`.
 
@@ -195,6 +197,7 @@ curl "$B/admin/v1/reports/margin?group_by=model&from=2026-11-01" -H "Authorizati
 - **Streaming:** Upstream wird immer mit `stream_options.include_usage=true` angefragt; der Usage-Chunk wird nur weitergereicht, wenn der Kunde ihn selbst angefordert hat. **Fehlt die Usage oder bricht der Client ab**, werden die Output-Tokens aus dem gestreamten Text geschätzt (`ceil(Zeichen / 3)`, inkl. Reasoning-Text) und der Prompt mit der Reservierungsschätzung angesetzt; der Usage-Record wird mit `usage_estimated=true` markiert.
 - **Keine Abrechnung** bei Upstream-429 (wird mit `Retry-After` durchgereicht), 4xx/5xx, Timeouts, Verbindungsfehlern und Stream-Abbrüchen durch den Upstream.
 - **Unterdeckung:** Übersteigen die Ist-Kosten das Guthaben (zu niedrige Schätzung), wird der Fehlbetrag als negativer Saldo gebucht; weitere Requests sind dann gesperrt. Die nächste Aufladung gleicht ihn zuerst aus. Gleiches gilt für Chargebacks.
+- **Ledger-Archiv:** Verbrauchsbuchungen (`usage`) bleiben 6 volle Monate einzeln in der DB (`app.archive.detail_months`). Danach sichert der Job `archive-ledger` sie samt `lot_consumption` und Usage-Record als `ledger-YYYY-MM.jsonl.gz` (mit SHA-256) in `LEDGER_ARCHIVE_DIR`, schreibt Monatssummen pro Wallet und Modell in `ledger_summary` und löscht die Einzelzeilen erst nach geprüftem Export. Aufladungen, Erstattungen, Rückbuchungen und Korrekturen bleiben einzeln. Die Lösch-Trigger erlauben das nur diesem Job. Buchungs-API, Dashboard und Margen-Report zeigen archivierte Monate als Summen (`usage_summary`). Archivdateien werden nach 24 Monaten gelöscht (`app.archive.file_retention_months`). **`LEDGER_ARCHIVE_DIR` muss ein dauerhaftes Verzeichnis sein**, das beim Deployment nicht geleert wird.
 - **Kein Verfall:** Jede Aufladung ist ein eigener Posten und bleibt gültig, bis sie verbraucht ist. (Früher: 12 Monate; damals ausgebuchte Posten bleiben als `expiry` im Ledger sichtbar.)
 - **Rate-Limits:** pro API-Key (Default 60/min) und global pro Modell (380/min, OVH-Limit 400/min pro Projekt und Modell wird von allen Kunden geteilt).
 
@@ -225,7 +228,7 @@ Abgedeckt u. a.: Kostenberechnung inkl. Aufschlag und Rundung, Reservierung/Sett
 - `APP_ENV=prod`, `composer install --no-dev -o`, `php bin/console cache:clear`, Migrationen ausführen.
 - **Umstieg auf die ProSearch-Wallet:** Die drei `PADDLE_PROSEARCH_*`-Preise konfigurieren. API-Schreibzugriffe (inkl. Webhooks), Worker und Cronjobs stoppen, laufende Aufrufe beenden lassen und die Datenbank sichern. Die Wallet-Migration einmal mit einem MySQL-Benutzer ausführen, der Trigger und gespeicherte Prozeduren erstellen, ausführen und löschen darf. Erst danach API und Worker mit dem neuen Code starten. Die Migration ist nicht automatisch rückgängig zu machen. Die alten URLs `/wallets/text` und `/wallets/embedding` liefern dasselbe Guthaben; Auswertungen dürfen sie nicht addieren.
 - Worker per Supervisor/systemd mit `--time-limit=3600 --memory-limit=256M` neu starten lassen.
-- Mehrere App-Server: Rate-Limiter auf Redis umstellen (`config/packages/cache.yaml` → `cache.rate_limiter: adapter: cache.adapter.redis`) und `LOCK_DSN=redis://…`.
+- Redis (empfohlen bei hoher Last, Pflicht bei mehreren App-Servern): `REDIS_URL=redis://…` setzen (braucht `ext-redis` oder `predis/predis`), dann laufen die Rate-Limiter ohne DB-Schreibzugriffe pro Anfrage. Dazu `LOCK_DSN` auf denselben Wert. Ohne `REDIS_URL` liegen sie in `cache_items`, der tägliche `purge`-Job räumt abgelaufene Einträge auf. Nach dem Umstellen `cache_items` leeren.
 - Streaming: Webserver-Buffering/Kompression für `text/event-stream` deaktivieren (Apache: siehe `public/.htaccess`; Nginx: `X-Accel-Buffering: no` wird gesetzt). PHP-Worker-Anzahl auf parallele Streams auslegen.
 - Hinter Proxy/Load-Balancer `TRUSTED_PROXIES` setzen (Client-IP für Registrierungs-Limits).
 - Logs: JSON (Monolog) mit `request_id`; Bearer-Tokens, `sk_live_…` und Paddle-Secrets werden maskiert. Prompt-/Antwortinhalte werden nie geloggt.

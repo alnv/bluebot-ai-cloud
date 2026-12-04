@@ -1,3 +1,6 @@
-<?php // prod.encrypt.public on Thu, 03 Dec 2026 19:10:20 +0000
+<?php
+
+declare(strict_types=1);
+// prod.encrypt.public on Thu, 03 Dec 2026 19:10:20 +0000
 
 return "\x19\xED6\x05m\x23\xA4\xB5\x8FT\xB7\x0F\xFE6\x5D\x91\x0E\xD0M\x98K\x7C\xFFd\xD0\x16\x2C\xB5\xEE\x19_\x24";

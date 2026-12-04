@@ -70,7 +70,15 @@ parameters:
         notify_on_zero: true
 
     app.retention:
-        usage_records_days: 730          # usage metadata retention
+        usage_records_days: 730          # usage metadata retention (unbilled records; billed ones follow the ledger archive)
+
+    # Ledger archive (monthly job "archive-ledger", see PLAN-DB-OPTIMIERUNG.md step 5)
+    app.archive_dir_default: '%kernel.project_dir%/var/archive/%kernel.environment%/ledger'
+    app.archive:
+        detail_months: 6                 # usage bookings stay in detail for this many full months
+        file_retention_months: 24        # archive files are deleted when their month is older ("purge-ledger-archive")
+        batch_size: 2000
+        dir: '%env(default:app.archive_dir_default:LEDGER_ARCHIVE_DIR)%'   # persistent directory outside public/
 
     app.rate_limits:
         api_key_per_minute: 60

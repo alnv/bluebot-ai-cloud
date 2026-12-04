@@ -8,6 +8,7 @@ use App\Domain\Money\MicroCredits;
 use App\Domain\Pricing\CostBreakdown;
 use App\Domain\Wallet\LedgerType;
 use App\Domain\Wallet\WalletType;
+use App\Message\CheckWalletThreshold;
 use App\Service\Maintenance\JobRunner;
 use App\Service\Wallet\Dto\UsageData;
 use App\Service\Wallet\WalletService;
@@ -15,6 +16,8 @@ use App\Tests\Support\Fixtures;
 use Doctrine\DBAL\Connection;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Clock\Test\ClockSensitiveTrait;
+use Symfony\Component\Messenger\Envelope;
+use Symfony\Component\Messenger\Transport\InMemory\InMemoryTransport;
 
 final class WalletServiceTest extends KernelTestCase
 {
@@ -169,5 +172,38 @@ final class WalletServiceTest extends KernelTestCase
     public function testMicroCreditsHelpers(): void
     {
         self::assertSame('0.000075', MicroCredits::toDecimal(75));
+    }
+
+    public function testThresholdCheckIsOnlyQueuedWhenANotificationCanBeDue(): void
+    {
+        $c = $this->createCustomer(); // threshold 80 %, notify on zero
+        $this->topup($c['customer']->id, WalletType::Prosearch, '1');
+        $w = $this->wallet($c['customer']->id);
+
+        $this->wallets->settle(null, $w['id'], $this->usage($c['customer']->id, 100_000));
+        self::assertSame(0, $this->queuedThresholdChecks(), 'balance 0.9 is above 20 % of 1.0');
+
+        $this->wallets->settle(null, $w['id'], $this->usage($c['customer']->id, 750_000));
+        self::assertSame(1, $this->queuedThresholdChecks(), 'balance 0.15 reached the 80 % threshold');
+
+        // Settings from API-key auth win over the customer row: threshold off, no zero notice → nothing to check.
+        $usage = $this->usage($c['customer']->id, 200_000);
+        $usage->notificationThresholdPercent = 0;
+        $usage->notifyOnZero = false;
+        $this->wallets->settle(null, $w['id'], $usage);
+        self::assertSame(1, $this->queuedThresholdChecks());
+
+        // Already notified for the threshold, but the zero notice is still open.
+        $this->db->executeStatement('UPDATE wallet SET threshold_notified_at = NOW() WHERE id = :id', ['id' => $w['id']]);
+        $this->wallets->settle(null, $w['id'], $this->usage($c['customer']->id, 10_000));
+        self::assertSame(2, $this->queuedThresholdChecks(), 'balance below zero → zero notice due');
+    }
+
+    private function queuedThresholdChecks(): int
+    {
+        /** @var InMemoryTransport $transport */
+        $transport = self::getContainer()->get('messenger.transport.async');
+
+        return \count(array_filter($transport->getSent(), static fn (Envelope $e): bool => $e->getMessage() instanceof CheckWalletThreshold));
     }
 }

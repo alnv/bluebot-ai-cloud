@@ -95,6 +95,10 @@
         var d = state.data;
         var t = d.totals;
         document.getElementById('period').textContent = 'Zeitraum: ' + dayFmt.format(new Date(d.from)) + ' – ' + dayFmt.format(new Date(d.to)) + ' (UTC)';
+        if (d.archived_until && d.from < d.archived_until) {
+            // Archived months exist only as monthly sums: they count as whole months.
+            document.getElementById('period').textContent += ' · Monate vor ' + dayFmt.format(new Date(d.archived_until)) + ' aus Monatssummen (ganze Monate, nur abgerechnete Anfragen)';
+        }
         setKpi('deposits', money(t.deposits), t.topups + ' Aufladungen' + (t.refunds ? ', ' + money(t.refunds) + ' erstattet' : ''));
         setKpi('spend', money(t.spend), num.format(t.billed_requests) + ' abgerechnete Anfragen');
         setKpi('ovh_cost', money(t.ovh_cost), num.format(t.prompt_tokens + t.completion_tokens) + ' Tokens');

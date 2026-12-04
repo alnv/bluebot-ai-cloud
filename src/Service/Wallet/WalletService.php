@@ -7,6 +7,7 @@ namespace App\Service\Wallet;
 use App\Domain\Wallet\FifoLotAllocator;
 use App\Domain\Wallet\LedgerType;
 use App\Domain\Wallet\LotBalance;
+use App\Domain\Wallet\ThresholdPolicy;
 use App\Domain\Wallet\WalletType;
 use App\Entity\Reservation;
 use App\Message\CheckWalletThreshold;
@@ -38,6 +39,7 @@ final class WalletService
         private readonly MessageBusInterface $bus,
         private readonly LoggerInterface $billingLogger,
         private readonly array $creditsConfig,
+        private readonly ThresholdPolicy $threshold = new ThresholdPolicy(),
     ) {
     }
 
@@ -131,7 +133,8 @@ final class WalletService
     {
         $cost = $usage->cost->sell ?? 0;
 
-        $result = $this->db->transactional(function (Connection $db) use ($reservationId, $walletId, $usage, $cost): SettlementResult {
+        /** @var array{SettlementResult, bool} $settled */
+        $settled = $this->db->transactional(function (Connection $db) use ($reservationId, $walletId, $usage, $cost): array {
             $reservedAmount = 0;
             if (null !== $reservationId) {
                 $res = $db->fetchAssociative('SELECT * FROM reservation WHERE id = :id FOR UPDATE', ['id' => $reservationId]);
@@ -139,7 +142,10 @@ final class WalletService
                     $reservedAmount = (int) $res['amount'];
                 }
             }
-            $wallet = $db->fetchAssociative('SELECT id, balance, reserved FROM wallet WHERE id = :id FOR UPDATE', ['id' => $walletId]);
+            $wallet = $db->fetchAssociative(
+                'SELECT id, customer_id, balance, reserved, balance_after_last_topup, threshold_notified_at, zero_notified_at FROM wallet WHERE id = :id FOR UPDATE',
+                ['id' => $walletId],
+            );
             if (false === $wallet) {
                 throw new \RuntimeException('Wallet not found.');
             }
@@ -165,18 +171,42 @@ final class WalletService
             }
             $usageId = $this->insertUsage($db, $usage, $ledgerId);
             $reservedAfter = max(0, (int) $wallet['reserved'] - $reservedAmount);
+            $notify = $cost > 0 && $this->notificationMayBeDue($db, $wallet, $balanceAfter, $usage);
 
-            return new SettlementResult($usageId, $ledgerId, $cost, $balanceAfter, $balanceAfter - $reservedAfter, $shortfall);
+            return [new SettlementResult($usageId, $ledgerId, $cost, $balanceAfter, $balanceAfter - $reservedAfter, $shortfall), $notify];
         });
+        [$result, $notify] = $settled;
 
         if ($result->shortfall > 0) {
             $this->billingLogger->warning('Usage exceeded covered credit; wallet went negative.', ['wallet_id' => $walletId, 'shortfall' => $result->shortfall, 'request_id' => $usage->requestId]);
         }
-        if ($cost > 0) {
+        if ($notify) {
+            // NotificationService::checkWallet() stays the authoritative check (incl. claim()); this only skips messages
+            // that could never lead to a notification.
             $this->bus->dispatch(new CheckWalletThreshold($walletId));
         }
 
         return $result;
+    }
+
+    /** @param array<string, mixed> $wallet the locked wallet row before this settlement */
+    private function notificationMayBeDue(Connection $db, array $wallet, int $balanceAfter, UsageData $usage): bool
+    {
+        $percent = $usage->notificationThresholdPercent;
+        $onZero = $usage->notifyOnZero;
+        if (null === $percent || null === $onZero) {
+            // Plain read (no lock on customer): a concurrent settings change at worst delays the check to the next call.
+            $c = $db->fetchAssociative('SELECT notification_threshold_percent, notify_on_zero FROM customer WHERE id = :id', ['id' => $wallet['customer_id']]);
+            if (false === $c) {
+                return false;
+            }
+            $percent ??= (int) $c['notification_threshold_percent'];
+            $onZero ??= (bool) $c['notify_on_zero'];
+        }
+        $afterTopup = (int) $wallet['balance_after_last_topup'];
+
+        return $this->threshold->shouldNotifyThreshold($balanceAfter, $afterTopup, $percent, null !== $wallet['threshold_notified_at'])
+            || $this->threshold->shouldNotifyZero($balanceAfter, $onZero, null !== $wallet['zero_notified_at'], $afterTopup > 0);
     }
 
     /** Usage record without charge (upstream errors, rate limits, …). */

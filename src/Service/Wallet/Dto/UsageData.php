@@ -24,6 +24,10 @@ final class UsageData
         public int $latencyMs = 0,
         public string $status = 'success',
         public ?int $upstreamStatus = null,
+        // Customer notification settings (known from API-key auth). Lets settle() skip the threshold check message
+        // when no notification can be due; null = unknown, settle() reads them from the customer row.
+        public ?int $notificationThresholdPercent = null,
+        public ?bool $notifyOnZero = null,
     ) {
     }
 }

@@ -45,7 +45,7 @@ final class ApiKeyAuthenticator extends AbstractAuthenticator implements Authent
 
         return new SelfValidatingPassport(new UserBadge($hash, function (string $hash): ApiKeyUser {
             $row = $this->db->fetchAssociative(
-                'SELECT k.id, k.customer_id, k.scopes, k.expires_at, k.revoked_at, k.last_used_at, c.status
+                'SELECT k.id, k.customer_id, k.scopes, k.expires_at, k.revoked_at, k.last_used_at, c.status, c.notification_threshold_percent, c.notify_on_zero
                    FROM api_key k JOIN customer c ON c.id = k.customer_id
                   WHERE k.key_hash = :h',
                 ['h' => $hash],
@@ -67,7 +67,7 @@ final class ApiKeyAuthenticator extends AbstractAuthenticator implements Authent
             /** @var list<string> $scopes */
             $scopes = json_decode((string) $row['scopes'], true, 512, \JSON_THROW_ON_ERROR);
 
-            return new ApiKeyUser((string) $row['customer_id'], (string) $row['id'], $scopes);
+            return new ApiKeyUser((string) $row['customer_id'], (string) $row['id'], $scopes, (int) $row['notification_threshold_percent'], (bool) $row['notify_on_zero']);
         }));
     }
 

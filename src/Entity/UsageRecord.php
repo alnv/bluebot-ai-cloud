@@ -15,6 +15,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Index(name: 'idx_usage_customer_created', columns: ['customer_id', 'created_at'])]
 #[ORM\Index(name: 'idx_usage_model_created', columns: ['model', 'created_at'])]
 #[ORM\Index(name: 'idx_usage_created', columns: ['created_at'])]
+#[ORM\Index(name: 'idx_usage_ledger_entry', columns: ['ledger_entry_id'])] // ledger archive: find the record of a booking
 class UsageRecord
 {
     #[ORM\Id]

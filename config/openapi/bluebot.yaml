@@ -205,11 +205,12 @@ nelmio_api_doc:
                 get:
                     tags: [Wallets]
                     summary: Immutable booking journal (cursor pagination)
+                    description: 'Usage bookings older than the detail window (default 6 full months) are archived: they appear as one entry of type usage_summary per month and model (metadata: model, period, entries, prompt_tokens, completion_tokens, first_entry_at; created_at = last booking of the month).'
                     parameters:
                         - { name: type, in: path, required: true, schema: { type: string, enum: [prosearch, text, embedding] } }
                         - { name: from, in: query, schema: { type: string }, description: 'YYYY-MM-DD or RFC 3339' }
                         - { name: to, in: query, schema: { type: string }, description: 'YYYY-MM-DD (inclusive) or RFC 3339' }
-                        - { name: type, in: query, schema: { type: string, enum: [topup, usage, refund, chargeback, chargeback_reverse, adjustment, expiry] } }
+                        - { name: type, in: query, schema: { type: string, enum: [topup, usage, usage_summary, refund, chargeback, chargeback_reverse, adjustment, expiry] } }
                         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
                         - { name: starting_after, in: query, schema: { type: string }, description: 'Cursor (next_cursor of the previous page)' }
                     responses: { '200': { description: Page, content: { application/json: { schema: { $ref: '#/components/schemas/LedgerPage' } } } } }
@@ -217,6 +218,7 @@ nelmio_api_doc:
                 get:
                     tags: [Usage]
                     summary: Usage records or aggregates (group_by=day|model|api_key)
+                    description: 'Single records cover the detail window only (default 6 full months). group_by=model (without api_key_id) also includes archived months as whole months from the monthly sums (billed requests only).'
                     parameters:
                         - { name: from, in: query, schema: { type: string }, description: 'YYYY-MM-DD or RFC 3339' }
                         - { name: to, in: query, schema: { type: string }, description: 'YYYY-MM-DD (inclusive) or RFC 3339' }

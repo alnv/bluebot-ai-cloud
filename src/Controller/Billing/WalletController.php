@@ -51,7 +51,7 @@ final class WalletController extends AbstractApiController
     {
         $this->requireScope(Scope::BillingRead->value);
         $entryType = $request->query->get('type');
-        if (null !== $entryType && null === LedgerType::tryFrom((string)$entryType)) {
+        if (null !== $entryType && 'usage_summary' !== $entryType && null === LedgerType::tryFrom((string) $entryType)) {
             throw ApiException::badRequest('Unknown ledger entry type.', 'invalid_type', 'type');
         }
 
@@ -60,8 +60,8 @@ final class WalletController extends AbstractApiController
             $this->type($type),
             $this->queryDate($request, 'from'),
             $this->queryDate($request, 'to', true),
-            null !== $entryType ? (string)$entryType : null,
-            $request->query->get('starting_after') ? (string)$request->query->get('starting_after') : null,
+            null !== $entryType ? (string) $entryType : null,
+            $request->query->get('starting_after') ? (string) $request->query->get('starting_after') : null,
             $this->queryLimit($request),
         ));
     }

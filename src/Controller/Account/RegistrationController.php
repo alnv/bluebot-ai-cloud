@@ -25,7 +25,7 @@ final class RegistrationController extends AbstractApiController
     #[Route('/register', methods: ['POST'])]
     public function register(Request $request): JsonResponse
     {
-        $this->registration->register(JsonInput::fromRequest($request), (string)$request->getClientIp());
+        $this->registration->register(JsonInput::fromRequest($request), (string) $request->getClientIp());
 
         return $this->ok(['status' => 'accepted', 'message' => self::ACCEPTED], 202);
     }
@@ -36,7 +36,7 @@ final class RegistrationController extends AbstractApiController
         $in = JsonInput::fromRequest($request);
         $token = $in->string('token', true, 200);
         $in->assertValid();
-        $result = $this->registration->verify((string)$token);
+        $result = $this->registration->verify((string) $token);
 
         return $this->ok([
             'status' => 'active',
@@ -51,7 +51,7 @@ final class RegistrationController extends AbstractApiController
         $in = JsonInput::fromRequest($request);
         $email = $in->email('email');
         $in->assertValid();
-        $this->registration->resend((string)$email);
+        $this->registration->resend((string) $email);
 
         return $this->ok(['status' => 'accepted', 'message' => self::ACCEPTED], 202);
     }
@@ -62,7 +62,7 @@ final class RegistrationController extends AbstractApiController
         $in = JsonInput::fromRequest($request);
         $email = $in->email('email');
         $in->assertValid();
-        $this->registration->recover((string)$email);
+        $this->registration->recover((string) $email);
 
         return $this->ok(['status' => 'accepted', 'message' => self::ACCEPTED], 202);
     }
@@ -74,7 +74,7 @@ final class RegistrationController extends AbstractApiController
         $token = $in->string('token', true, 200);
         $name = $in->string('name', false, 100);
         $in->assertValid();
-        $result = $this->registration->confirmRecover((string)$token, $name);
+        $result = $this->registration->confirmRecover((string) $token, $name);
 
         return $this->ok(['api_key' => ApiKeyService::toArray($result['key'], $result['plain'])], 201);
     }

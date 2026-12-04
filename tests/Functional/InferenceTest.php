@@ -190,7 +190,6 @@ final class InferenceTest extends ApiTestCase
         self::assertSame(['message', 'type', 'param', 'code'], array_keys($res['error']));
         self::assertSame('insufficient_quota', $res['error']['code']);
         self::assertSame([], MockHttp::$requests['ovh'], 'upstream not called');
-
     }
 
     public function testValidationAndAuthErrors(): void

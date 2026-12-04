@@ -6,6 +6,7 @@ namespace App\Service\Billing;
 
 use App\Domain\Money\MicroCredits;
 use App\Domain\Wallet\WalletType;
+use App\Service\Ledger\ArchivedUsage;
 use App\Service\Wallet\WalletService;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
@@ -22,6 +23,7 @@ final class BillingQueries
         private readonly Connection $db,
         private readonly WalletService $wallets,
         private readonly ClockInterface $clock,
+        private readonly ArchivedUsage $archived,
     ) {
     }
 
@@ -78,20 +80,50 @@ final class BillingQueries
         ], $this->db->fetchAllAssociative($sql, ['w' => $w['id']]));
     }
 
-    /** @return array<string, mixed> */
+    /**
+     * Ledger entries, newest first. Usage bookings of archived months appear as one "usage_summary" entry per month and
+     * model (from ledger_summary); its id is that of the newest booking it replaces, so the cursor order stays intact.
+     *
+     * @return array<string, mixed>
+     */
     public function ledger(string $customerId, WalletType $type, ?\DateTimeImmutable $from, ?\DateTimeImmutable $to, ?string $entryType, ?string $after, int $limit): array
     {
         $w = $this->wallets->getWallet($customerId, $type);
-        $qb = $this->db->createQueryBuilder()->select('*')->from('ledger_entry')->where('wallet_id = :w')->setParameter('w', $w['id'])
-            ->orderBy('id', 'DESC')->setMaxResults($limit + 1);
-        $this->range($qb, $from, $to);
-        if (null !== $entryType) {
-            $qb->andWhere('type = :t')->setParameter('t', $entryType);
+        $params = ['w' => $w['id']];
+        $entries = 'SELECT id, type, amount, balance_after, reference_type, reference_id, metadata, created_at FROM ledger_entry WHERE wallet_id = :w';
+        $summaries = "SELECT id, 'usage_summary' AS type, amount, balance_after, 'ledger_summary' AS reference_type, DATE_FORMAT(period_start, '%Y-%m') AS reference_id,
+                        JSON_OBJECT('model', model, 'period', DATE_FORMAT(period_start, '%Y-%m'), 'entries', ledger_entries, 'prompt_tokens', prompt_tokens,
+                                    'completion_tokens', completion_tokens, 'first_entry_at', DATE_FORMAT(first_entry_at, '%Y-%m-%dT%H:%i:%s+00:00')) AS metadata,
+                        last_entry_at AS created_at
+                      FROM ledger_summary WHERE wallet_id = :w";
+        if (null !== $from) {
+            $entries .= ' AND created_at >= :from';
+            $summaries .= ' AND last_entry_at >= :from';
+            $params['from'] = $from->format(self::DT);
+        }
+        if (null !== $to) {
+            $entries .= ' AND created_at <= :to';
+            $summaries .= ' AND first_entry_at <= :to';
+            $params['to'] = $to->format(self::DT);
+        }
+        if (null !== $entryType && 'usage_summary' !== $entryType) {
+            $entries .= ' AND type = :t';
+            $params['t'] = $entryType;
         }
         if (null !== $after) {
-            $qb->andWhere('id < :after')->setParameter('after', $after);
+            $entries .= ' AND id < :after';
+            $summaries .= ' AND id < :after';
+            $params['after'] = $after;
         }
-        $rows = $qb->executeQuery()->fetchAllAssociative();
+        $parts = match ($entryType) {
+            null => [$entries, $summaries],
+            'usage_summary' => [$summaries],
+            default => [$entries],
+        };
+        $rows = $this->db->fetchAllAssociative(
+            \sprintf('SELECT * FROM (%s) x ORDER BY id DESC LIMIT %d', implode(' UNION ALL ', $parts), $limit + 1),
+            $params,
+        );
 
         return $this->page($rows, $limit, static fn (array $r): array => [
             'id' => $r['id'],
@@ -141,10 +173,22 @@ final class BillingQueries
             'model' => 'model',
             default => 'api_key_id',
         };
-        $rows = $this->usageBase($customerId, $filters)
+        $qb = $this->usageBase($customerId, $filters)
             ->select("$expr AS grp", 'COUNT(*) AS requests', 'SUM(CASE WHEN cost > 0 THEN 1 ELSE 0 END) AS billed_requests', 'SUM(prompt_tokens) AS prompt_tokens', 'SUM(completion_tokens) AS completion_tokens', 'SUM(total_tokens) AS total_tokens', 'SUM(cost) AS cost')
-            ->groupBy('grp')->orderBy('grp', 'ASC')
-            ->executeQuery()->fetchAllAssociative();
+            ->groupBy('grp')->orderBy('grp', 'ASC');
+        // Archived months only exist as monthly sums per model (no days, no API keys).
+        $withArchive = 'model' === $groupBy && null === $filters['api_key_id'];
+        $boundary = $withArchive ? $this->archived->boundary() : null;
+        if (null !== $boundary) {
+            $qb->andWhere('created_at >= :boundary')->setParameter('boundary', $boundary);
+        }
+        $rows = $qb->executeQuery()->fetchAllAssociative();
+        if (null !== $boundary) {
+            $rows = self::mergeGroups($rows, array_map(static fn (array $s): array => [
+                'grp' => $s['model'], 'requests' => $s['requests'], 'billed_requests' => $s['requests'], 'prompt_tokens' => $s['prompt_tokens'],
+                'completion_tokens' => $s['completion_tokens'], 'total_tokens' => $s['prompt_tokens'] + $s['completion_tokens'], 'cost' => $s['spend'],
+            ], $this->archived->summaries($filters['from'], $filters['to'], $customerId, $filters['model'])));
+        }
 
         return [
             'object' => 'usage_aggregate',
@@ -173,7 +217,18 @@ final class BillingQueries
             ->select("$expr AS grp", 'COUNT(*) AS requests', 'SUM(prompt_tokens) AS prompt_tokens', 'SUM(completion_tokens) AS completion_tokens', 'SUM(cost) AS revenue', 'SUM(upstream_cost) AS purchase')
             ->from('usage_record')->where('cost > 0');
         $this->range($qb, $from, $to);
+        // Archived months only exist as monthly sums per model: included for group_by month/model, not per day.
+        $boundary = 'day' !== $groupBy ? $this->archived->boundary() : null;
+        if (null !== $boundary) {
+            $qb->andWhere('created_at >= :boundary')->setParameter('boundary', $boundary);
+        }
         $rows = $qb->groupBy('grp')->orderBy('grp')->executeQuery()->fetchAllAssociative();
+        if (null !== $boundary) {
+            $rows = self::mergeGroups($rows, array_map(static fn (array $s): array => [
+                'grp' => 'month' === $groupBy ? substr($s['period_start'], 0, 7) : $s['model'], 'requests' => $s['requests'], 'prompt_tokens' => $s['prompt_tokens'],
+                'completion_tokens' => $s['completion_tokens'], 'revenue' => $s['spend'], 'purchase' => $s['ovh_cost'],
+            ], $this->archived->summaries($from, $to)));
+        }
         $totals = ['revenue' => 0, 'purchase' => 0];
         $data = [];
         foreach ($rows as $r) {
@@ -196,7 +251,7 @@ final class BillingQueries
         return [
             'object' => 'margin_report',
             'currency' => 'EUR',
-            'note' => 'Net amounts, based on billed usage records (price snapshot at request time).',
+            'note' => 'Net amounts, based on billed usage records (price snapshot at request time). Archived months are included as whole months from the monthly summaries (group_by month/model only).',
             'from' => $from?->format(\DATE_ATOM),
             'to' => $to?->format(\DATE_ATOM),
             'group_by' => $groupBy,
@@ -237,6 +292,34 @@ final class BillingQueries
             'latency_ms' => (int) $r['latency_ms'],
             'created_at' => self::iso((string) $r['created_at']),
         ];
+    }
+
+    /**
+     * Adds archived summary rows to grouped report rows (same keys, summed per "grp").
+     *
+     * @param list<array<string, mixed>> $rows
+     * @param list<array<string, mixed>> $extra
+     *
+     * @return list<array<string, mixed>>
+     */
+    private static function mergeGroups(array $rows, array $extra): array
+    {
+        $byGroup = [];
+        foreach ([...$rows, ...$extra] as $r) {
+            $key = (string) $r['grp'];
+            if (!isset($byGroup[$key])) {
+                $byGroup[$key] = $r;
+                continue;
+            }
+            foreach ($r as $k => $v) {
+                if ('grp' !== $k) {
+                    $byGroup[$key][$k] = (int) $byGroup[$key][$k] + (int) $v;
+                }
+            }
+        }
+        ksort($byGroup, \SORT_STRING);
+
+        return array_values($byGroup);
     }
 
     /** @param array{from: ?\DateTimeImmutable, to: ?\DateTimeImmutable, model: ?string, api_key_id: ?string} $filters */

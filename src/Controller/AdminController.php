@@ -28,16 +28,15 @@ final class AdminController extends AbstractApiController
 {
     /** @param array{terms_version: string, privacy_version: string} $legalConfig */
     public function __construct(
-        private readonly CustomerProfile    $profile,
-        private readonly ApiKeyService      $keys,
-        private readonly WalletService      $wallets,
-        private readonly BillingQueries     $queries,
+        private readonly CustomerProfile $profile,
+        private readonly ApiKeyService $keys,
+        private readonly WalletService $wallets,
+        private readonly BillingQueries $queries,
         private readonly IdempotencyService $idempotency,
-        private readonly ClockInterface     $clock,
-        private readonly LoggerInterface    $billingLogger,
-        private readonly array              $legalConfig,
-    )
-    {
+        private readonly ClockInterface $clock,
+        private readonly LoggerInterface $billingLogger,
+        private readonly array $legalConfig,
+    ) {
     }
 
     #[Route('/customers', methods: ['POST'])]
@@ -52,7 +51,7 @@ final class AdminController extends AbstractApiController
                 throw ApiException::conflict('A customer with this e-mail address already exists.', 'customer_exists');
             }
             $now = $this->clock->now();
-            $customer = new Customer((string)$email, (string)$data['customer_type'], (string)$data['name'], $this->legalConfig['terms_version'], $this->legalConfig['privacy_version'], $now);
+            $customer = new Customer((string) $email, (string) $data['customer_type'], (string) $data['name'], $this->legalConfig['terms_version'], $this->legalConfig['privacy_version'], $now);
             $this->profile->apply($customer, $data);
             $customer->status = Customer::STATUS_ACTIVE;
             $customer->verifiedAt = $now;
@@ -75,7 +74,7 @@ final class AdminController extends AbstractApiController
         $data['suspended_reason'] = $customer->suspendedReason;
         $data['paddle_customer_id'] = $customer->paddleCustomerId;
         $data['wallets'] = $this->queries->walletList($customer->id, true);
-        $data['api_keys'] = array_map(static fn(ApiKey $k) => ApiKeyService::toArray($k), $this->em->getRepository(ApiKey::class)->findBy(['customer' => $customer]));
+        $data['api_keys'] = array_map(static fn (ApiKey $k) => ApiKeyService::toArray($k), $this->em->getRepository(ApiKey::class)->findBy(['customer' => $customer]));
 
         return $this->ok($data);
     }
@@ -98,12 +97,12 @@ final class AdminController extends AbstractApiController
             }
             $in->assertValid();
             \assert($wallet instanceof WalletType);
-            $micro = MicroCredits::fromDecimal((string)$amount);
+            $micro = MicroCredits::fromDecimal((string) $amount);
             if (0 === $micro) {
                 throw ApiException::validation(['amount' => ['Amount must not be zero.']]);
             }
             $w = $this->wallets->getWallet($customer->id, $wallet);
-            $ref = 'adj_' . Uuid::v7()->toBase58();
+            $ref = 'adj_'.Uuid::v7()->toBase58();
             $meta = ['reason' => $reason, 'actor' => 'admin'];
             $result = $micro > 0
                 ? $this->wallets->credit($w['id'], $micro, LedgerType::Adjustment, 'adjustment', null, 'admin_adjustment', $ref, $meta)
@@ -159,7 +158,7 @@ final class AdminController extends AbstractApiController
     #[Route('/reports/margin', methods: ['GET'])]
     public function margin(Request $request): JsonResponse
     {
-        $groupBy = (string)$request->query->get('group_by', 'model');
+        $groupBy = (string) $request->query->get('group_by', 'model');
         if (!\in_array($groupBy, ['model', 'day', 'month'], true)) {
             throw ApiException::badRequest('group_by must be one of: model, day, month.', 'invalid_group_by', 'group_by');
         }

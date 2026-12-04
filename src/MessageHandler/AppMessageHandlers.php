@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\MessageHandler;
 
+use App\Message\ArchiveLedger;
 use App\Message\CheckWalletThreshold;
 use App\Message\DeliverCustomerWebhook;
 use App\Message\ProcessPaddleEvent;
+use App\Message\PurgeLedgerArchive;
 use App\Message\PurgeStaleData;
 use App\Message\ReleaseOrphanReservations;
 use App\Service\Billing\PaddleEventProcessor;
@@ -53,5 +55,17 @@ final class AppMessageHandlers
     public function purge(PurgeStaleData $m): void
     {
         $this->jobs->run('purge');
+    }
+
+    #[AsMessageHandler]
+    public function archiveLedger(ArchiveLedger $m): void
+    {
+        $this->jobs->run('archive-ledger');
+    }
+
+    #[AsMessageHandler]
+    public function purgeLedgerArchive(PurgeLedgerArchive $m): void
+    {
+        $this->jobs->run('purge-ledger-archive');
     }
 }

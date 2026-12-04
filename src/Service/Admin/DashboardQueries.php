@@ -11,6 +11,7 @@ use App\Domain\Wallet\LedgerType;
 use App\Domain\Wallet\WalletType;
 use App\Entity\Customer;
 use App\Entity\Topup;
+use App\Service\Ledger\ArchivedUsage;
 use Doctrine\DBAL\ArrayParameterType;
 use Doctrine\DBAL\Connection;
 
@@ -22,6 +23,9 @@ use Doctrine\DBAL\Connection;
  * - spend: billed usage (usage_record.cost, sell price incl. markup)
  * - ovh_cost: purchase price at OVH (usage_record.upstream_cost)
  * - factor_cost: ovh_cost × the model's currently configured markup factor (what spend should be)
+ *
+ * Archived months (ledger archive) come from ledger_summary and count as whole months when they overlap the period;
+ * they only contain billed requests.
  */
 final class DashboardQueries
 {
@@ -32,6 +36,7 @@ final class DashboardQueries
         private readonly Connection $db,
         private readonly ModelCatalog $models,
         private readonly TopupPackageCatalog $packages,
+        private readonly ArchivedUsage $archived,
     ) {
     }
 
@@ -102,16 +107,32 @@ final class DashboardQueries
             }
         }
 
-        // --- usage per customer and model ---
+        // --- usage per customer and model (detail rows after the archive boundary + archived monthly sums) ---
         $products = [];
-        foreach ($this->db->fetchAllAssociative(
+        $boundary = $this->archived->boundary();
+        $usageRows = [];
+        foreach ([...$this->db->fetchAllAssociative(
             'SELECT customer_id, model, COUNT(*) AS requests, SUM(CASE WHEN cost > 0 THEN 1 ELSE 0 END) AS billed_requests,
                     SUM(prompt_tokens) AS prompt_tokens, SUM(completion_tokens) AS completion_tokens,
                     SUM(cost) AS spend, SUM(upstream_cost) AS ovh_cost, MAX(created_at) AS last_at
-             FROM usage_record WHERE created_at BETWEEN :from AND :to
+             FROM usage_record WHERE created_at BETWEEN :from AND :to'.(null !== $boundary ? ' AND created_at >= :boundary' : '').'
              GROUP BY customer_id, model',
-            $range,
-        ) as $r) {
+            $range + (null !== $boundary ? ['boundary' => $boundary] : []),
+        ), ...array_map(static fn (array $x): array => [
+            'customer_id' => $x['customer_id'], 'model' => $x['model'], 'requests' => $x['requests'], 'billed_requests' => $x['requests'],
+            'prompt_tokens' => $x['prompt_tokens'], 'completion_tokens' => $x['completion_tokens'], 'spend' => $x['spend'], 'ovh_cost' => $x['ovh_cost'], 'last_at' => $x['last_entry_at'],
+        ], null !== $boundary ? $this->archived->summaries($from, $to) : [])] as $r) {
+            $key = $r['customer_id'].'|'.$r['model'];
+            if (!isset($usageRows[$key])) {
+                $usageRows[$key] = $r;
+                continue;
+            }
+            foreach (['requests', 'billed_requests', 'prompt_tokens', 'completion_tokens', 'spend', 'ovh_cost'] as $k) {
+                $usageRows[$key][$k] = (int) $usageRows[$key][$k] + (int) $r[$k];
+            }
+            $usageRows[$key]['last_at'] = max((string) $usageRows[$key]['last_at'], (string) $r['last_at']);
+        }
+        foreach ($usageRows as $r) {
             $usage = $this->usage($r);
             $products[$r['model']] ??= ['model' => $r['model']] + $this->modelInfo((string) $r['model']) + self::emptyUsage();
             self::addUsage($products[$r['model']], $usage);
@@ -142,6 +163,8 @@ final class DashboardQueries
             'unit' => 'micro',
             'from' => $from->format(\DATE_ATOM),
             'to' => $to->format(\DATE_ATOM),
+            // Start of the first month with detail data; earlier months come from the monthly sums.
+            'archived_until' => null !== $boundary ? self::iso($boundary) : null,
             'totals' => self::withMargin($totals),
             'customers' => array_values(array_map(static function (array $c): array {
                 $c['products'] = array_map(self::withMargin(...), $c['products']);

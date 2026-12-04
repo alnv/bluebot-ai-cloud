@@ -13,6 +13,7 @@ services:
             array $notificationConfig: '%app.notifications%'
             array $rateLimitConfig: '%app.rate_limits%'
             array $retentionConfig: '%app.retention%'
+            array $archiveConfig: '%app.archive%'
             array $legalConfig: '%app.legal%'
             string $publicUrl: '%app.public_url%'
             string $appName: '%app.name%'
@@ -54,9 +55,15 @@ services:
         arguments:
             $httpClient: '@paddle.client'
 
+    # Rate-limiter state: Redis if REDIS_URL is set, else the cache.rate_limiter pool (database).
+    app.rate_limiter.cache:
+        class: Psr\Cache\CacheItemPoolInterface
+        factory: ['App\Infrastructure\Cache\RateLimiterCacheFactory', 'create']
+        arguments: ['%env(default::REDIS_URL)%', '@cache.rate_limiter']
+
     app.rate_limiter.storage:
         class: Symfony\Component\RateLimiter\Storage\CacheStorage
-        arguments: ['@cache.rate_limiter']
+        arguments: ['@app.rate_limiter.cache']
 
     App\Service\RateLimit\RateLimitService:
         arguments:
