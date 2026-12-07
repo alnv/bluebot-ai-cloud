@@ -24,8 +24,8 @@ final class UsageController extends AbstractApiController
     {
         $this->requireScope(Scope::BillingRead->value);
         $groupBy = $request->query->get('group_by');
-        if (null !== $groupBy && !\in_array($groupBy, ['day', 'model', 'api_key'], true)) {
-            throw ApiException::badRequest('group_by must be one of: day, model, api_key.', 'invalid_group_by', 'group_by');
+        if (null !== $groupBy && !\in_array($groupBy, ['day', 'month', 'model', 'api_key'], true)) {
+            throw ApiException::badRequest('group_by must be one of: day, month, model, api_key.', 'invalid_group_by', 'group_by');
         }
         $filters = [
             'from' => $this->queryDate($request, 'from'),

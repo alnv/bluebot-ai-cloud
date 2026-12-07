@@ -217,14 +217,14 @@ nelmio_api_doc:
             /api/v1/usage:
                 get:
                     tags: [Usage]
-                    summary: Usage records or aggregates (group_by=day|model|api_key)
-                    description: 'Single records cover the detail window only (default 6 full months). group_by=model (without api_key_id) also includes archived months as whole months from the monthly sums (billed requests only).'
+                    summary: Usage records or aggregates (group_by=day|month|model|api_key)
+                    description: 'Single records cover the detail window only (default 6 full months). group_by=month and group_by=model (without api_key_id) also include archived months as whole months from the monthly sums (billed requests only). month = YYYY-MM (UTC).'
                     parameters:
                         - { name: from, in: query, schema: { type: string }, description: 'YYYY-MM-DD or RFC 3339' }
                         - { name: to, in: query, schema: { type: string }, description: 'YYYY-MM-DD (inclusive) or RFC 3339' }
                         - { name: model, in: query, schema: { type: string } }
                         - { name: api_key_id, in: query, description: Comma-separated list, schema: { type: string } }
-                        - { name: group_by, in: query, schema: { type: string, enum: [day, model, api_key] } }
+                        - { name: group_by, in: query, schema: { type: string, enum: [day, month, model, api_key] } }
                         - { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }
                         - { name: starting_after, in: query, schema: { type: string }, description: 'Cursor (next_cursor of the previous page)' }
                     responses: { '200': { description: Usage page or aggregate, content: { application/json: { schema: { type: object } } } } }

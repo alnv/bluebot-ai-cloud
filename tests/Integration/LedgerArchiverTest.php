@@ -109,6 +109,10 @@ final class LedgerArchiverTest extends KernelTestCase
         $byModel = $this->billing()->usageAggregate($this->customerId, 'model', ['from' => null, 'to' => null, 'model' => null, 'api_key_id' => null])['data'];
         self::assertSame(['Qwen3-Embedding-8B', 'gpt-oss-120b'], array_column($byModel, 'model'));
         self::assertSame([1, 3], array_column($byModel, 'billed_requests'));
+        $byMonth = $this->billing()->usageAggregate($this->customerId, 'month', ['from' => new \DateTimeImmutable('2026-01-15'), 'to' => null, 'model' => null, 'api_key_id' => null])['data'];
+        self::assertSame(['2026-01', '2026-02'], array_column($byMonth, 'month'), 'archived January counts as a whole month');
+        self::assertSame([3, 1], array_column($byMonth, 'billed_requests'));
+        self::assertSame(['0.002700', '0.000060'], array_column($byMonth, 'cost'));
 
         // Customer ledger: monthly summary entries in time order, cursor still works.
         $ledger = $this->billing()->ledger($this->customerId, WalletType::Prosearch, null, null, null, null, 10)['data'];

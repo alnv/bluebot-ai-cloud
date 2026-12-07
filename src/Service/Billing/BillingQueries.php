@@ -170,6 +170,7 @@ final class BillingQueries
     {
         $expr = match ($groupBy) {
             'day' => 'DATE(created_at)',
+            'month' => "DATE_FORMAT(created_at, '%Y-%m')",
             'model' => 'model',
             default => 'api_key_id',
         };
@@ -177,7 +178,7 @@ final class BillingQueries
             ->select("$expr AS grp", 'COUNT(*) AS requests', 'SUM(CASE WHEN cost > 0 THEN 1 ELSE 0 END) AS billed_requests', 'SUM(prompt_tokens) AS prompt_tokens', 'SUM(completion_tokens) AS completion_tokens', 'SUM(total_tokens) AS total_tokens', 'SUM(cost) AS cost')
             ->groupBy('grp')->orderBy('grp', 'ASC');
         // Archived months only exist as monthly sums per model (no days, no API keys).
-        $withArchive = 'model' === $groupBy && null === $filters['api_key_id'];
+        $withArchive = \in_array($groupBy, ['month', 'model'], true) && null === $filters['api_key_id'];
         $boundary = $withArchive ? $this->archived->boundary() : null;
         if (null !== $boundary) {
             $qb->andWhere('created_at >= :boundary')->setParameter('boundary', $boundary);
@@ -185,7 +186,7 @@ final class BillingQueries
         $rows = $qb->executeQuery()->fetchAllAssociative();
         if (null !== $boundary) {
             $rows = self::mergeGroups($rows, array_map(static fn (array $s): array => [
-                'grp' => $s['model'], 'requests' => $s['requests'], 'billed_requests' => $s['requests'], 'prompt_tokens' => $s['prompt_tokens'],
+                'grp' => 'month' === $groupBy ? substr($s['period_start'], 0, 7) : $s['model'], 'requests' => $s['requests'], 'billed_requests' => $s['requests'], 'prompt_tokens' => $s['prompt_tokens'],
                 'completion_tokens' => $s['completion_tokens'], 'total_tokens' => $s['prompt_tokens'] + $s['completion_tokens'], 'cost' => $s['spend'],
             ], $this->archived->summaries($filters['from'], $filters['to'], $customerId, $filters['model'])));
         }
