@@ -8,7 +8,7 @@
 # config (app.registration, app.retention, app.archive); adjust them here when the config changes.
 title: Datenschutzerklärung
 version: '2026-11'
-draft: true
+draft: false
 updated: '2026-12'
 intro: Informationen zur Verarbeitung personenbezogener Daten auf dieser Website und bei der Nutzung von bluebot AI Cloud.
 sections:
