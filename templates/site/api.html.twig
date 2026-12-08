@@ -1,7 +1,7 @@
 {% extends 'site/base.html.twig' %}
 {% import 'site/_macros.html.twig' as m %}
 
-{# Page /api. Texts: content/api.yaml; base URL from app.public_url, models from app.models #}
+{# Page /api. Texts: content/api.yaml; base URL from app.public_url #}
 {% block title %}{{ page.title }} – {{ site.brand.name }}{% endblock %}
 {% block description %}{{ page.intro }}{% endblock %}
 {% block body_class %}page-api{% endblock %}
@@ -43,12 +43,8 @@
                 <pre class="code-block" tabindex="0" aria-label="Beispielaufruf"><code>curl {{ base_url }}/chat/completions \
   -H "Authorization: Bearer sk_live_…" \
   -H "Content-Type: application/json" \
-  -d '{"model": "{{ (models|filter(mo => mo.type.value == 'text')|first).id ?? 'gpt-oss-120b' }}",
+  -d '{"model": "&lt;Modell-ID aus /v1/models&gt;",
        "messages": [{"role": "user", "content": "Hallo!"}]}'</code></pre>
-            </section>
-
-            <section class="legal__section">
-                {% include 'site/_model_prices.html.twig' with {title: page.models_title, note: page.models_note, uses: {text: 'Text', embedding: 'Embeddings'}} %}
             </section>
 
             <section class="legal__section" aria-labelledby="hinweise">

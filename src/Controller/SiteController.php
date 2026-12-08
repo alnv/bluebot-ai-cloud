@@ -5,7 +5,6 @@ declare(strict_types=1);
 namespace App\Controller;
 
 use App\Content\ContentRepository;
-use App\Domain\Pricing\ModelCatalog;
 use App\Domain\Topup\TopupPackageCatalog;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -13,8 +12,8 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Public website of the service: start page (ProSearch AI + prepaid credit), /api and the legal pages.
- * Texts: content/*.yaml; packages and prices come from the configuration, so the website shows what is charged.
+ * Public website of the service: start page (AI for websites + prepaid credit), /api and the legal pages.
+ * Texts: content/*.yaml; the packages come from the configuration, so the website shows what is charged.
  * The site only presents the product and its credit (Paddle does not support services).
  */
 final class SiteController extends AbstractController
@@ -24,7 +23,6 @@ final class SiteController extends AbstractController
     public function __construct(
         private readonly ContentRepository $content,
         private readonly TopupPackageCatalog $packages,
-        private readonly ModelCatalog $models,
         private readonly string $publicUrl,
     ) {
     }
@@ -35,7 +33,6 @@ final class SiteController extends AbstractController
         return $this->page('site/home.html.twig', [
             'page' => $this->content->get('home'),
             'packages' => $this->packages->all(),
-            'models' => $this->models->all(),
         ]);
     }
 
@@ -44,7 +41,6 @@ final class SiteController extends AbstractController
     {
         return $this->page('site/api.html.twig', [
             'page' => $this->content->get('api'),
-            'models' => $this->models->all(),
             'base_url' => rtrim($this->publicUrl, '/').'/v1',
         ]);
     }

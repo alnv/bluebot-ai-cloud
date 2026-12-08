@@ -1,4 +1,5 @@
-# Page /api of the website. Base URL, models and prices come from the configuration (app.public_url, app.models).
+# Page /api of the website. The base URL comes from the configuration (app.public_url).
+# No model names or per-model prices on the website: GET /v1/models lists the available models.
 title: API
 intro: >-
   bluebot AI Cloud bietet eine OpenAI-kompatible Schnittstelle für Text und Embeddings. Vorhandene SDKs und Werkzeuge
@@ -9,15 +10,15 @@ sections:
     title: Zugang
     paragraphs:
       - >-
-        Ein Konto legen Sie im ProSearch Wallet im Contao-Backend an oder per API (POST /api/v1/register). Nach der
+        Ein Konto legen Sie im Wallet Ihrer CMS-Erweiterung an oder per API (POST /api/v1/register). Nach der
         Bestätigung per E-Mail-Code erhalten Sie einen API-Key (sk_live_…). Er wird nur einmal angezeigt.
       - 'Jede Anfrage braucht den Header „Authorization: Bearer <API-Key>“. Anfragen werden nur bei ausreichendem Guthaben ausgeführt.'
 
 endpoints_title: Endpunkte
 endpoints:
   - { method: POST, path: /v1/chat/completions, text: 'Textantworten, auch als Stream' }
-  - { method: POST, path: /v1/embeddings, text: Vektoren für die semantische Suche }
-  - { method: GET, path: /v1/models, text: Verfügbare Modelle }
+  - { method: POST, path: /v1/embeddings, text: 'Vektoren, um Inhalte nach Bedeutung zu finden' }
+  - { method: GET, path: /v1/models, text: Verfügbare Modelle (IDs für das Feld „model“) }
   - { method: GET, path: /api/v1/wallets, text: Guthaben }
   - { method: GET, path: /api/v1/topup-packages, text: Guthaben-Pakete }
   - { method: POST, path: /api/v1/topups, text: Guthaben aufladen (liefert den Link zum Paddle-Checkout) }
@@ -25,11 +26,9 @@ endpoints:
 
 example_title: Beispiel
 
-models_title: Modelle und Preise
-models_note: Netto pro 1 Mio. Tokens, abgebucht vom Guthaben.
-
 notes_title: Gut zu wissen
 notes:
+  - Abgerechnet wird nach Tokens vom Prepaid-Guthaben; Pakete und Bedingungen stehen auf der Startseite und in den AGB.
   - Antworten enthalten die Header X-Credits-Remaining (Restguthaben) und X-RateLimit-* (Rate-Limit).
   - Bei niedrigem Guthaben benachrichtigen wir per E-Mail und optional per Webhook.
   - Inhalte von Anfragen und Antworten werden nicht gespeichert oder protokolliert.

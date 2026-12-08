@@ -1,37 +1,39 @@
-# Start page of bluebot AI Cloud: ProSearch AI for Contao, then the prepaid credit.
-# Packages and model prices are NOT written here: they come from config/packages/app.yaml
-# (app.paddle.packages, app.models), so the page always shows the prices that are charged.
+# Start page of bluebot AI Cloud: AI for websites, then the prepaid credit.
+# Keep the texts independent of a CMS: Contao is the first integration, TYPO3, WordPress etc. will follow.
+# Packages are NOT written here: they come from config/packages/app.yaml (app.paddle.packages),
+# so the page always shows the packages that are charged.
 hero:
-  eyebrow: ProSearch KI · bluebot AI Cloud
-  title: Die KI-Suche
-  title_accent: für Ihre Contao-Website.
+  eyebrow: bluebot AI Cloud
+  title: KI für
+  title_accent: Ihre Website.
   text: >-
-    ProSearch erweitert die Suche Ihrer Contao-Website um semantische Suche und KI-Antworten. Besucher finden, was sie
-    meinen, und bekommen eine kurze Antwort mit Quellen. Abgerechnet wird über ein Prepaid-Guthaben, nur nach Nutzung.
+    bluebot AI Cloud bringt künstliche Intelligenz auf Ihre Website: Besucher finden Inhalte nach ihrer Bedeutung und
+    bekommen kurze Antworten mit Quellen. Abgerechnet wird über ein Prepaid-Guthaben, nur nach Nutzung.
   claim: Guthaben ab 10 €. Kein Abo. Verarbeitung in der EU.
   primary: { label: Guthaben und Preise, href: '#guthaben' }
   secondary: { label: So funktioniert's, href: '#start' }
 
-prosearch:
-  id: prosearch
+product:
+  id: produkt
   number: '01'
-  eyebrow: Was ist ProSearch?
-  title: Suche, die versteht, was gemeint ist.
+  eyebrow: Was ist bluebot AI Cloud?
+  title: Ihre Website versteht, was gemeint ist.
   paragraphs:
     - >-
-      ProSearch ist die Suche für Contao-Websites. Die klassische Volltextsuche findet Wörter; die KI-Funktionen von
-      bluebot AI Cloud finden zusätzlich Inhalte nach ihrer Bedeutung und beantworten Fragen direkt.
+      bluebot AI Cloud ist ein Dienst, der Ihre Website um KI-Funktionen erweitert. Eine Erweiterung für Ihr
+      Content-Management-System verbindet die Website mit dem Dienst; Einrichtung und Verwaltung erfolgen im Backend.
     - >-
-      Sucht jemand auf einer Theater-Website nach „Karten für Kinder“, findet ProSearch auch die „Familienvorstellung“,
-      obwohl kein Wort übereinstimmt. Auf Wunsch steht darüber eine kurze Antwort mit Links zu den Quellen.
+      Fragt jemand auf einer Theater-Website nach „Karten für Kinder“, findet die Website auch die
+      „Familienvorstellung“, obwohl kein Wort übereinstimmt. Auf Wunsch steht darüber eine kurze Antwort mit Links zu
+      den Quellen.
     - >-
-      Die KI-Funktionen laufen als Dienst bluebot AI Cloud und werden über ein Prepaid-Guthaben abgerechnet. Ihre
-      Website schickt Suchanfragen und Inhalte an den Dienst; das Guthaben wird nach Verbrauch belastet.
+      Abgerechnet wird über ein Prepaid-Guthaben. Ihre Website schickt Anfragen und Inhalte an den Dienst; das
+      Guthaben wird nach Verbrauch belastet.
   points:
-    - Für Contao-Websites mit ProSearch
-    - Einrichtung im Contao-Backend, ohne Programmierung
-    - Ohne Guthaben läuft die normale Suche einfach weiter
+    - Erweiterung für Ihr CMS, ohne Programmierung
+    - Ohne Guthaben läuft Ihre Website einfach normal weiter
     - Kosten jederzeit im Wallet sichtbar
+    - Verarbeitung in Rechenzentren in der EU
 
 features:
   id: funktionen
@@ -40,11 +42,11 @@ features:
   title: Was die KI-Funktionen leisten.
   items:
     - icon: search
-      title: Semantische Suche
-      text: Findet Inhalte nach Bedeutung statt nur nach Stichwort und ergänzt die Volltextsuche.
+      title: Inhalte nach Bedeutung finden
+      text: Besucher finden passende Inhalte auch ohne das richtige Stichwort.
     - icon: chat
       title: KI-Antworten
-      text: Kurze Antwort mit Quellenangaben über den Suchergebnissen, mit Bewertung per Daumen hoch/runter.
+      text: Kurze Antworten mit Quellenangaben, auf Wunsch mit Bewertung per Daumen hoch/runter.
     - icon: knowledge
       title: Seiten und Dokumente
       text: Berücksichtigt Seiten sowie PDF- und Office-Dateien Ihrer Website.
@@ -53,10 +55,10 @@ features:
       text: Unveränderte Inhalte werden nie erneut berechnet, gleiche Fragen kommen aus dem Cache.
     - icon: open
       title: Ausfallsicher
-      text: Ist das Guthaben leer oder der Dienst nicht erreichbar, nutzt ProSearch automatisch die normale Suche.
+      text: Ist das Guthaben leer oder der Dienst nicht erreichbar, funktioniert Ihre Website wie gewohnt weiter.
     - icon: server
       title: Europäische Infrastruktur
-      text: Open-Weight-Modelle in Rechenzentren in der EU. Inhalte von Anfragen werden nicht protokolliert.
+      text: Verarbeitung in Rechenzentren in der EU. Inhalte von Anfragen werden nicht protokolliert.
 
 start:
   id: start
@@ -64,14 +66,14 @@ start:
   eyebrow: So funktioniert's
   title: In vier Schritten startklar.
   steps:
-    - title: ProSearch einrichten
-      text: ProSearch ist in Ihrer Contao-Installation eingerichtet und die Volltextsuche läuft.
+    - title: Erweiterung installieren
+      text: Die Erweiterung für Ihr Content-Management-System installieren und einrichten.
     - title: Konto anlegen
-      text: 'Im Contao-Backend unter „ProSearch → Zugangsdaten → ProSearch Wallet“ ein Konto anlegen und per E-Mail-Code bestätigen.'
+      text: Im Wallet der Erweiterung ein Konto anlegen und per E-Mail-Code bestätigen.
     - title: Guthaben aufladen
       text: Im Wallet ein Paket wählen und über unseren Zahlungspartner Paddle bezahlen. Das Guthaben steht sofort bereit.
     - title: KI-Funktionen nutzen
-      text: Semantische Suche und KI-Antworten einschalten. Jede Nutzung wird vom Guthaben abgebucht.
+      text: Funktionen im Backend einschalten. Jede Nutzung wird vom Guthaben abgebucht.
 
 pricing:
   id: guthaben
@@ -85,20 +87,16 @@ pricing:
   # one entry per package id of app.paddle.packages; unknown ids are shown without title and text
   packages:
     prosearch_10: { title: Start, text: Zum Ausprobieren und für kleine Websites. }
-    prosearch_25: { title: Standard, text: Für Websites mit regelmäßigen Suchanfragen., highlight: Beliebt }
+    prosearch_25: { title: Standard, text: Für Websites mit regelmäßigen Anfragen., highlight: Beliebt }
     prosearch_50: { title: Plus, text: Für umfangreiche Websites und viele KI-Antworten. }
-  models_title: Verbrauchspreise
-  models_note: Netto pro 1 Mio. Tokens, abgebucht vom Guthaben. 1 Mio. Tokens entsprechen grob 3 Mio. Zeichen Text.
-  model_use:
-    text: KI-Antworten
-    embedding: Semantische Suche
   examples_title: Richtwerte
   examples:
-    - 'Semantische Suche: Eine Website mit rund 35 Seiten kostet einmalig etwa 0,02 € für die Aufbereitung. 1 Mio. Suchanfragen kosten etwa 3–4 €.'
-    - 'KI-Antwort: Die Kosten hängen vom Umfang der Antwort ab. Das Wallet zeigt die tatsächlichen Kosten und empfiehlt ein passendes Paket.'
+    - 'Inhalte aufbereiten: Eine Website mit rund 35 Seiten kostet einmalig etwa 0,02 €. Unveränderte Inhalte werden nicht erneut berechnet.'
+    - '1 Mio. Anfragen zum Finden von Inhalten kosten etwa 3–4 €.'
+    - 'KI-Antworten: Die Kosten hängen vom Umfang der Antwort ab. Das Wallet zeigt die tatsächlichen Kosten und empfiehlt ein passendes Paket.'
   notes:
     - Das Guthaben verfällt nicht.
-    - Aufgeladen wird im ProSearch Wallet im Contao-Backend oder per API.
+    - Aufgeladen wird im Wallet der Erweiterung oder per API.
     - Die Zahlung wickelt Paddle als Wiederverkäufer ab; Paddle stellt die Rechnung inklusive Umsatzsteuer aus.
   terms: Es gelten unsere AGB.
 
@@ -109,17 +107,17 @@ faq:
   title: Gut zu wissen.
   items:
     - question: Was kaufe ich über Paddle?
-      answer: Ausschließlich Prepaid-Guthaben für den Dienst bluebot AI Cloud. Damit bezahlen Sie die Nutzung der KI-Funktionen (semantische Suche, KI-Antworten) bzw. der API.
-    - question: Was brauche ich dafür?
-      answer: Eine Contao-Website mit ProSearch. Die Volltextsuche selbst wird separat lizenziert; das Guthaben ist nur für die KI-Funktionen nötig.
+      answer: Ausschließlich Prepaid-Guthaben für den Dienst bluebot AI Cloud. Damit bezahlen Sie die Nutzung der KI-Funktionen bzw. der API.
+    - question: Für welche Systeme gibt es eine Erweiterung?
+      answer: Derzeit für Contao. Erweiterungen für weitere Systeme wie TYPO3 und WordPress sind geplant. Über die API lässt sich der Dienst in jede Anwendung einbinden.
     - question: Verfällt mein Guthaben?
       answer: Nein. Aufgeladenes Guthaben verfällt nicht und bleibt bis zum Verbrauch auf Ihrem Konto.
     - question: Was passiert, wenn das Guthaben aufgebraucht ist?
-      answer: Die KI-Funktionen pausieren, die normale Volltextsuche läuft ohne Unterbrechung weiter. Wird das Guthaben knapp, erhalten Sie vorher eine Benachrichtigung.
+      answer: Die KI-Funktionen pausieren, Ihre Website funktioniert ohne Unterbrechung weiter. Wird das Guthaben knapp, erhalten Sie vorher eine Benachrichtigung.
     - question: Wer stellt die Rechnung aus?
       answer: Unser Zahlungspartner Paddle (Paddle.com Market Limited) verkauft das Guthaben als Wiederverkäufer, wickelt die Zahlung ab und stellt die Rechnung inklusive Umsatzsteuer aus.
     - question: Wo werden die Daten verarbeitet?
-      answer: Die Modelle laufen in Rechenzentren in der EU. Inhalte Ihrer Anfragen speichern oder protokollieren wir nicht. Details stehen in der Datenschutzerklärung.
+      answer: In Rechenzentren in der EU. Inhalte Ihrer Anfragen speichern oder protokollieren wir nicht. Details stehen in der Datenschutzerklärung.
     - question: Brauche ich ein Abo?
       answer: Nein. Es gibt keine Grundgebühr und keine Mindestlaufzeit. Sie laden nur auf, wenn Sie Guthaben brauchen.
 

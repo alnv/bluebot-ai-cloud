@@ -2,8 +2,7 @@
 {% import 'site/_macros.html.twig' as m %}
 {% import 'site/_icons.html.twig' as i %}
 
-{# Start page: ProSearch AI for Contao, then the prepaid credit. Texts: content/home.yaml,
-   packages: app.paddle.packages, prices: app.models #}
+{# Start page: AI for websites, then the prepaid credit. Texts: content/home.yaml, packages: app.paddle.packages #}
 {% block body_class %}page-home{% endblock %}
 
 {% block body %}
@@ -29,18 +28,18 @@
         </div>
     </section>
 
-    {# Was ist ProSearch? #}
-    {% set prosearch = page.prosearch %}
-    <section class="section" id="{{ prosearch.id }}" aria-labelledby="{{ prosearch.id }}-title">
+    {# Was ist bluebot AI Cloud? #}
+    {% set product = page.product %}
+    <section class="section" id="{{ product.id }}" aria-labelledby="{{ product.id }}-title">
         <div class="container split">
             <div>
-                {{ m.section_head(prosearch, prosearch.id ~ '-title') }}
+                {{ m.section_head(product, product.id ~ '-title') }}
                 <div class="prose" data-reveal>
-                    {% for paragraph in prosearch.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+                    {% for paragraph in product.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
                 </div>
             </div>
             <ul class="checklist" role="list" data-reveal>
-                {% for item in prosearch.points %}<li>{{ item }}</li>{% endfor %}
+                {% for item in product.points %}<li>{{ item }}</li>{% endfor %}
             </ul>
         </div>
     </section>
@@ -97,8 +96,6 @@
                     </li>
                 {% endfor %}
             </ul>
-
-            {% include 'site/_model_prices.html.twig' with {title: pricing.models_title, note: pricing.models_note, uses: pricing.model_use} %}
 
             <div class="pricing-info" data-reveal>
                 <div>

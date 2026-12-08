@@ -1,5 +1,6 @@
 # Public website of bluebot AI Cloud: brand, navigation, footer, contact.
-# Keep the website about the product only (ProSearch AI and prepaid credit): no consulting or development services.
+# Keep the website about the product only (AI for websites and prepaid credit): no consulting or development services.
+# Keep it CMS-neutral: Contao is the first integration, TYPO3, WordPress etc. will follow.
 # Paddle reviews this website and does not support services.
 brand:
   name: bluebot AI Cloud
@@ -10,14 +11,14 @@ contact:
   subject: Anfrage bluebot AI Cloud
 
 meta:
-  title: ProSearch KI für Contao – semantische Suche und KI-Antworten | bluebot AI Cloud
+  title: bluebot AI Cloud – KI für Ihre Website, abgerechnet nach Verbrauch
   description: >-
-    Semantische Suche und KI-Antworten für Contao-Websites mit ProSearch. Abrechnung über Prepaid-Guthaben ab 10 €,
-    ohne Abo, Verarbeitung in der EU.
+    KI-Funktionen für Websites: Inhalte nach Bedeutung finden und Fragen mit Quellen beantworten. Prepaid-Guthaben ab
+    10 €, ohne Abo, Verarbeitung in der EU.
 
 # '#anchor' = section of the start page, '/path' = own page
 nav:
-  - { label: ProSearch, href: '#prosearch' }
+  - { label: Produkt, href: '#produkt' }
   - { label: Funktionen, href: '#funktionen' }
   - { label: So funktioniert's, href: '#start' }
   - { label: Guthaben, href: '#guthaben' }
