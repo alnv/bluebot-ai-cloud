@@ -35,9 +35,10 @@ when@test:
 when@prod:
     monolog:
         handlers:
+            # only errors are written; the buffered lines before an error (up to 50) come along as context
             main:
                 type: fingers_crossed
-                action_level: info
+                action_level: error
                 handler: nested
                 buffer_size: 50
                 channels: ["!deprecation"]
@@ -46,10 +47,16 @@ when@prod:
                 path: php://stderr
                 level: info
                 formatter: monolog.formatter.json
+            # console commands (worker, cron jobs) print errors only, so cron mails only arrive on errors
             console:
                 type: console
                 process_psr_3_messages: false
                 channels: ["!event", "!doctrine", "!deprecation"]
+                verbosity_levels:
+                    VERBOSITY_NORMAL: ERROR
+                    VERBOSITY_VERBOSE: WARNING
+                    VERBOSITY_VERY_VERBOSE: INFO
+                    VERBOSITY_DEBUG: DEBUG
             deprecation:
                 type: rotating_file
                 channels: [deprecation]

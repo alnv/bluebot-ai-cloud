@@ -18,7 +18,7 @@ Architektur, Datenmodell und Abläufe: **[ARCHITEKTUR.md](ARCHITEKTUR.md)**. API
 1. [Voraussetzungen](#1-voraussetzungen)
 2. [Lokales Setup (MAMP)](#2-lokales-setup-mamp)
 3. [Konfiguration](#3-konfiguration)
-4. [Paddle einrichten (Sandbox)](#4-paddle-einrichten-sandbox)
+4. [Paddle einrichten (Guthaben-Pakete, Webhook)](#4-paddle-einrichten-guthaben-pakete-webhook)
 5. [Worker & periodische Jobs](#5-worker--periodische-jobs)
 6. [Beispiele (curl, OpenAI Python SDK)](#6-beispiele)
 7. [Abrechnungslogik](#7-abrechnungslogik)
@@ -71,7 +71,7 @@ Fachliche Konfiguration: **`config/packages/app.yaml`** (Preise als Strings, nie
 
 - `app.models`: öffentlicher Name → `upstream`, `inference_type` (`text` oder `embedding`), `cost_input_per_1m`, `cost_output_per_1m` (OVH-Einkauf netto), optional `markup_factor`, `default_max_tokens`, `max_max_tokens`, `global_rpm`
 - `app.pricing.markup_factor`: globaler Aufschlag (2 = +100 %)
-- `app.credits`: `expiry_months` (12), `expiry_reminder_days` ([30, 7]), `reservation_ttl_seconds`, `chars_per_token_estimate`
+- `app.credits`: `reservation_ttl_seconds`, `chars_per_token_estimate` (Guthaben verfällt nicht)
 - `app.paddle.packages`: 3 Pakete für die Wallet `prosearch` (Nennwert und Price-ID aus Env)
 - `app.registration`, `app.notifications`, `app.rate_limits`, `app.retention`, `app.legal` (AGB-/Datenschutz-Version)
 
@@ -79,20 +79,91 @@ Fachliche Konfiguration: **`config/packages/app.yaml`** (Preise als Strings, nie
 
 Umgebungsvariablen: siehe **`.env.example`** (alle Variablen dokumentiert). Secrets in Produktion per `php bin/console secrets:set` oder echte Env-Variablen.
 
-## 4. Paddle einrichten (Sandbox)
+## 4. Paddle einrichten (Guthaben-Pakete, Webhook)
 
-1. **Ein ProSearch-Produkt mit drei Preisen** anlegen (Einmalzahlung, EUR, *netto*/tax exclusive): `prosearch_10`, `prosearch_25`, `prosearch_50`. Die zugehörigen `pri_…`-IDs in `PADDLE_PROSEARCH_10`, `PADDLE_PROSEARCH_25`, `PADDLE_PROSEARCH_50` eintragen.
-2. **API-Key** (Server, Berechtigungen: customers, businesses, transactions, invoices) → `PADDLE_API_KEY`.
-3. **Client-side Token** → `PADDLE_CLIENT_TOKEN` (für Paddle.js auf `/checkout`).
-4. **Default Payment Link** (Checkout settings) auf `https://<domain>/checkout` setzen. Paddle verlangt **https** und im Live-Betrieb eine **freigegebene Domain**. Die Seite `/checkout` ist die einzige HTML-Seite des Services; Paddle.js öffnet den Checkout automatisch anhand von `?_ptxn=txn_…`.
-5. **Notification Destination** (Webhook) auf `https://<domain>/webhooks/paddle` mit den Events
-   `transaction.completed`, `transaction.canceled`, `transaction.payment_failed`, `adjustment.created`, `adjustment.updated`.
-   Den `endpoint_secret_key` → `PADDLE_WEBHOOK_SECRET`.
-6. Lokal: Webhooks brauchen eine öffentliche https-URL, z. B. `cloudflared tunnel --url http://localhost:8010` oder `ngrok http 8010`, und `APP_PUBLIC_URL`/`PADDLE_CHECKOUT_URL` auf die Tunnel-URL setzen. Alternativ den **Webhook-Simulator** von Paddle nutzen.
+Der Service nutzt **Paddle Billing** (IDs `pro_…`, `pri_…`, `ctm_…`, `txn_…`). Ein Konto mit **Paddle Classic** (numerische Produkt-IDs) funktioniert nicht.
 
-**Testablauf:** Kunde registrieren → `POST /api/v1/topups {"package_id":"prosearch_10"}` → `checkout_url` im Browser öffnen → mit einer Paddle-Testkarte bezahlen (siehe Paddle-Doku „Test cards“) → Webhook `transaction.completed` → `GET /api/v1/wallets/prosearch` zeigt 10,00 €.
+| | Sandbox (Test) | Live |
+|---|---|---|
+| Dashboard | https://sandbox-vendors.paddle.com | https://vendors.paddle.com |
+| `PADDLE_ENVIRONMENT` | `sandbox` | `production` |
+| `PADDLE_API_BASE` | `https://sandbox-api.paddle.com/` | `https://api.paddle.com/` |
+| Keys/Token | `pdl_sdbx_apikey_…` / `test_…` | `pdl_live_apikey_…` / `live_…` |
 
-Umgesetzte Sicherheitsprüfungen beim Webhook: HMAC-SHA256-Signatur (`ts:rawBody`, mehrere `h1` bei Secret-Rotation, Zeittoleranz 300 s), Idempotenz über `event_id` (PK) **und** Topup-Status/Ledger-Referenz, Abgleich von Price-ID, Menge 1, Währung EUR, Netto-Betrag (`details.totals.subtotal`), Paddle-Customer und `custom_data.topup_id` gegen die serverseitig angelegte Aufladung. Refunds werden erst bei Status `approved` gebucht.
+Sandbox und Live sind getrennte Konten: **Produkte, Preise, Keys und Webhook-Ziel in beiden getrennt anlegen.** Alle IDs unterscheiden sich, deshalb steht jeder Wert pro Umgebung in deren `.env.local` bzw. in den Secrets.
+
+### 4.1 Produkt und Preise für die Guthaben-Pakete
+
+Die Pakete (10/25/50 €) sind **ein Produkt mit drei Einmal-Preisen**. Was der Kunde dafür bekommt, legt nicht Paddle fest, sondern `app.paddle.packages` in `config/packages/app.yaml`: Paket-ID, Wallet, Nennwert und Price-ID.
+
+1. **Catalog → Products → New product**
+   - Name: z. B. `ProSearch-Guthaben` (erscheint im Checkout und auf der Rechnung)
+   - Tax category: `Software as a service (SaaS)`, alternativ `Standard digital goods`. Die Wahl mit Steuerberater bzw. Paddle abstimmen.
+   - Beschreibung und Bild sind optional.
+2. Im Produkt **drei Preise** anlegen, jeweils über **Add price**:
+
+   | Paket (`package_id`) | Betrag | Env-Variable |
+   |---|---|---|
+   | `prosearch_10` | 10,00 EUR | `PADDLE_PROSEARCH_10` |
+   | `prosearch_25` | 25,00 EUR | `PADDLE_PROSEARCH_25` |
+   | `prosearch_50` | 50,00 EUR | `PADDLE_PROSEARCH_50` |
+
+   Einstellungen je Preis:
+   - Type **One-time** (keine Subscription)
+   - Währung **EUR**, keine Preise in anderen Währungen (Webhook prüft EUR)
+   - Tax **Exclusive**, also netto; Paddle schlägt die USt. auf. Das passt zu `prices_include_tax: false`.
+   - Quantity min **1** / max **1**
+   - Internal description z. B. `prosearch_10`, damit man die Preise im Dashboard zuordnen kann
+3. Die **Price-IDs** (`pri_…`, im Preis über „Copy ID“) in `.env.local` eintragen und danach den Cache leeren (`php bin/console cache:clear`):
+   ```dotenv
+   PADDLE_PROSEARCH_10=pri_…
+   PADDLE_PROSEARCH_25=pri_…
+   PADDLE_PROSEARCH_50=pri_…
+   ```
+   Die Produkt-ID (`pro_…`) wird nicht gebraucht. Ein Paket ohne Price-ID antwortet mit `503 package_unavailable`.
+
+**Wichtig:**
+- **Einen Preis nicht ändern**, sondern einen neuen Preis anlegen, die Env-Variable umstellen und den alten Preis archivieren. Offene Aufladungen behalten ihre alte Price-ID (Snapshot in `topup.price_id`) und werden weiterhin korrekt gutgeschrieben.
+- Der Webhook prüft Price-ID, Menge 1, EUR und den Nettobetrag gegen das Paket. Weicht etwas ab, wird **nicht gutgeschrieben**; der Grund steht in `paddle_event.error` und im Billing-Log (`critical`).
+- **Rabattcodes (Catalog → Discounts):** Geprüft wird `details.totals.subtotal`, also der Betrag **vor** Rabatt. Ein Kunde mit Rabattcode bekäme daher den vollen Nennwert gutgeschrieben. Rabatte nur bewusst einsetzen, etwa für Aktionen, bei denen das gewollt ist.
+- Ein neues Paket (z. B. 100 €) braucht einen neuen Preis, einen Eintrag in `app.paddle.packages` und eine eigene Env-Variable.
+
+### 4.2 Keys und Checkout
+
+1. **Developer tools → Authentication → API keys → New API key** (Server-Key) mit Schreib-/Lesezugriff auf *Customers*, *Businesses*, *Transactions* und Lesezugriff auf *Invoices* → `PADDLE_API_KEY`. Der Key wird nur einmal angezeigt.
+2. **Developer tools → Authentication → Client-side tokens → New token** → `PADDLE_CLIENT_TOKEN` (für Paddle.js auf `/checkout`).
+3. **Checkout → Checkout settings → Default payment link**: `https://<domain>/checkout`, identisch mit `PADDLE_CHECKOUT_URL`. Paddle verlangt **https**. Live muss die Domain unter **Checkout → Website approval** freigegeben sein, sonst lässt Paddle keinen Live-Checkout zu. Die Seite `/checkout` ist die einzige HTML-Seite des Services; Paddle.js öffnet den Checkout anhand von `?_ptxn=txn_…`.
+
+### 4.3 Webhook (Notification destination)
+
+1. **Developer tools → Notifications → New destination**
+   - Type: **URL (Webhook)**, URL `https://<domain>/webhooks/paddle`
+   - API version: **1**, passend zum Header `Paddle-Version: 1`
+   - Events:
+     - `transaction.completed`: Guthaben gutschreiben
+     - `transaction.canceled`: Aufladung auf `failed`
+     - `transaction.payment_failed`: nur Log; der Kunde kann es erneut versuchen
+     - `adjustment.created` und `adjustment.updated`: Refund, Chargeback und Chargeback-Reverse; gebucht wird erst bei Status `approved`
+2. Den **Secret key** der Destination (`pdl_ntfset_…`) → `PADDLE_WEBHOOK_SECRET`.
+3. Der **Worker muss laufen** (`messenger:consume async …`, siehe Abschnitt 5). Der Endpoint prüft die Signatur, speichert das Event und antwortet sofort mit 200. Gebucht wird asynchron im Worker.
+4. **Nachträglich zustellen:** Unter Notifications → *Logs* lässt sich ein Event erneut senden (*Replay*). Doppelte Zustellungen sind unkritisch (Idempotenz über `event_id`). Ein schon gespeichertes, aber abgelehntes Event wird durch Replay **nicht** neu verarbeitet: Nach Behebung der Ursache entweder den Datensatz in `paddle_event` löschen und das Event in Paddle erneut senden, oder das Guthaben manuell über die Admin-API buchen (`POST /admin/v1/customers/{id}/adjustments`).
+5. **Lokal:** Webhooks brauchen eine öffentliche https-URL, z. B. `cloudflared tunnel --url http://localhost:8010` oder `ngrok http 8010`. `APP_PUBLIC_URL`/`PADDLE_CHECKOUT_URL` und die Destination-URL auf die Tunnel-URL setzen. Alternativ den **Webhook-Simulator** von Paddle nutzen; dessen Beispieldaten haben aber keine passende Aufladung und werden deshalb abgelehnt.
+
+### 4.4 Testablauf (Sandbox)
+
+Kunde registrieren → `POST /api/v1/topups {"package_id":"prosearch_10"}` → `checkout_url` im Browser öffnen → mit einer Paddle-Testkarte bezahlen (Paddle-Doku „Test cards“) → Webhook `transaction.completed` → `GET /api/v1/wallets/prosearch` zeigt 10,00 €. Refund testen: in der Sandbox die Transaktion erstatten (Transactions → … → Refund) → nach `approved` sinkt das Guthaben.
+
+### 4.5 Umstieg auf Live – Checkliste
+
+- [ ] Live-Konto verifiziert, Domain unter Website approval freigegeben
+- [ ] Produkt + 3 Preise im Live-Konto angelegt (wie 4.1), `pri_…`-IDs in den Live-Secrets
+- [ ] `PADDLE_ENVIRONMENT=production`, `PADDLE_API_BASE=https://api.paddle.com/`
+- [ ] Live-API-Key, Live-Client-Token, Default payment link
+- [ ] Notification destination im Live-Konto, `PADDLE_WEBHOOK_SECRET` mit dem Live-Secret
+- [ ] `php bin/console cache:clear --env=prod`, Worker neu starten
+- [ ] Eine echte Aufladung mit kleinem Betrag durchführen und erstatten
+
+**Umgesetzte Sicherheitsprüfungen beim Webhook:** HMAC-SHA256-Signatur (`ts:rawBody`, mehrere `h1` bei Secret-Rotation, Zeittoleranz 300 s), Idempotenz über `event_id` (PK) **und** Topup-Status/Ledger-Referenz, Abgleich von Price-ID, Menge 1, Währung EUR, Netto-Betrag (`details.totals.subtotal`), Paddle-Customer und `custom_data.topup_id` gegen die serverseitig angelegte Aufladung. Refunds werden erst bei Status `approved` gebucht.
 
 ## 5. Worker & periodische Jobs
 
