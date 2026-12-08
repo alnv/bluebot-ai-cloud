@@ -19,9 +19,7 @@ final class DashboardTest extends ApiTestCase
 
     public function testDashboardRequiresLogin(): void
     {
-        $this->client->request('GET', '/');
-        self::assertResponseRedirects('/dashboard');
-        $this->client->followRedirect();
+        $this->client->request('GET', '/login');
         self::assertResponseRedirects('/dashboard/login');
 
         $this->client->request('GET', '/dashboard');

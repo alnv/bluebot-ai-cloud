@@ -1,0 +1,24 @@
+{# mailto link; "contact" adds the subject from site.yaml #}
+{% macro contact_href(site, type) -%}
+    mailto:{{ site.contact.email }}{% if type == 'contact' %}?subject={{ site.contact.subject|url_encode }}{% endif %}
+{%- endmacro %}
+
+{# link targets in content files: "contact", "contact_plain", "#anchor" (section of the start page) or a path/URL #}
+{% macro href(site, target) -%}
+    {%- if target in ['contact', 'contact_plain'] -%}{{ _self.contact_href(site, target) }}
+    {%- elseif target starts with '#' -%}{{ path('site_home') }}{{ target }}
+    {%- else -%}{{ target }}{%- endif -%}
+{%- endmacro %}
+
+{% macro section_head(section, heading_id) %}
+    <header class="section-head" data-reveal>
+        <p class="eyebrow"><span class="eyebrow__number">{{ section.number }}</span>{{ section.eyebrow }}</p>
+        <h2 id="{{ heading_id }}">{{ section.title }}</h2>
+        {% if section.text is defined %}<p class="lead">{{ section.text }}</p>{% endif %}
+    </header>
+{% endmacro %}
+
+{# "0.8" → "0,80 €" #}
+{% macro eur(value) -%}
+    {{ value|number_format(2, ',', '.') }}&nbsp;€
+{%- endmacro %}

@@ -1,6 +1,6 @@
 # bluebot AI Cloud – OpenAI-kompatibler Prepaid-Proxy für OVHcloud AI Endpoints
 
-API-only-Service (Symfony 7.4, PHP 8.3), der die OVHcloud AI Endpoints weiterverkauft:
+Service (Symfony 7.4, PHP 8.3), der die OVHcloud AI Endpoints per API weiterverkauft:
 
 | Öffentliches Modell | Upstream (OVH) | Wallet | Verkauf netto / 1 Mio. Tokens (Einkauf × Faktor: Chat 2, Embedding 3) |
 |---|---|---|---|
@@ -8,6 +8,15 @@ API-only-Service (Symfony 7.4, PHP 8.3), der die OVHcloud AI Endpoints weiterver
 | `Qwen3-Embedding-8B` | `Qwen3-Embedding-8B` | `prosearch` | Input 0,30 € |
 
 Kunden registrieren sich per API und laden über **Paddle** ein gemeinsames Prepaid-Guthaben auf (10/25/50 €). Text und Embeddings nutzen dieselbe Wallet; Scopes und Verbrauchsauswertung bleiben getrennt.
+
+**Website:** Unter `/` liegt eine kleine öffentliche Website, die Paddle bei der Prüfung sieht: Startseite mit ProSearch
+und den Guthaben-Paketen, `/api` (Kurzbeschreibung der Schnittstelle), `/impressum`, `/datenschutz`, `/agb`. Texte in
+`content/*.yaml` und `content/legal/*.yaml`, Templates in `templates/site/`, CSS/JS in `public/site/`
+(ohne Build-Schritt, strikte CSP ohne Inline-Skripte und -Styles). Pakete und Verbrauchspreise kommen aus
+`app.paddle.packages` und `app.models`, stehen also nie doppelt. **Auf der Website nur das Produkt und das Guthaben
+beschreiben, keine Dienstleistungen** – Paddle unterstützt keine Dienstleistungen. `version` in `agb.yaml` und
+`datenschutz.yaml` muss zu `app.legal.terms_version` bzw. `privacy_version` passen. Admin-Login: `/login` (leitet auf
+`/dashboard/login`).
 
 Architektur, Datenmodell und Abläufe: **[ARCHITEKTUR.md](ARCHITEKTUR.md)**. API-Spezifikation (OpenAPI 3): `GET /docs.json` bzw. `GET /docs.yaml`.
 
@@ -132,7 +141,7 @@ Die Pakete (10/25/50 €) sind **ein Produkt mit drei Einmal-Preisen**. Was der 
 
 1. **Developer tools → Authentication → API keys → New API key** (Server-Key) mit Schreib-/Lesezugriff auf *Customers*, *Businesses*, *Transactions* und Lesezugriff auf *Invoices* → `PADDLE_API_KEY`. Der Key wird nur einmal angezeigt.
 2. **Developer tools → Authentication → Client-side tokens → New token** → `PADDLE_CLIENT_TOKEN` (für Paddle.js auf `/checkout`).
-3. **Checkout → Checkout settings → Default payment link**: `https://<domain>/checkout`, identisch mit `PADDLE_CHECKOUT_URL`. Paddle verlangt **https**. Live muss die Domain unter **Checkout → Website approval** freigegeben sein, sonst lässt Paddle keinen Live-Checkout zu. Die Seite `/checkout` ist die einzige HTML-Seite des Services; Paddle.js öffnet den Checkout anhand von `?_ptxn=txn_…`.
+3. **Checkout → Checkout settings → Default payment link**: `https://<domain>/checkout`, identisch mit `PADDLE_CHECKOUT_URL`. Paddle verlangt **https**. Live muss die Domain unter **Checkout → Website approval** freigegeben sein, sonst lässt Paddle keinen Live-Checkout zu. Paddle.js öffnet den Checkout auf `/checkout` anhand von `?_ptxn=txn_…`.
 
 ### 4.3 Webhook (Notification destination)
 

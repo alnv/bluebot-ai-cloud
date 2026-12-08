@@ -1,0 +1,68 @@
+{% import 'site/_macros.html.twig' as m -%}
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}{{ site.meta.title }}{% endblock %}</title>
+    <meta name="description" content="{% block description %}{{ site.meta.description }}{% endblock %}">
+    {% block robots %}{% endblock %}
+    <meta name="theme-color" content="#ffffff">
+    <link rel="icon" href="{{ asset('site/img/favicon.svg') }}" type="image/svg+xml">
+    <link rel="stylesheet" href="{{ asset('site/css/site.css') }}">
+    {# sets the class "js" before rendering (no inline script because of the Content Security Policy) #}
+    <script src="{{ asset('site/js/js-class.js') }}"></script>
+    <script src="{{ asset('site/js/site.js') }}" defer></script>
+</head>
+<body class="{% block body_class %}{% endblock %}">
+<a class="skip-link" href="#main">{{ site.skip_link }}</a>
+
+<header class="site-header" data-header>
+    <div class="container site-header__inner">
+        <a class="brand" href="{{ path('site_home') }}">
+            {% include 'site/_logo.html.twig' %}
+            <span class="brand__name">{{ site.brand.name }}</span>
+        </a>
+
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav" data-nav-toggle
+                data-label-open="{{ site.menu_open }}" data-label-close="{{ site.menu_close }}">
+            <span class="nav-toggle__bar" aria-hidden="true"></span>
+            <span class="visually-hidden" data-nav-toggle-label>{{ site.menu_open }}</span>
+        </button>
+        <nav class="site-nav" id="site-nav" aria-label="Hauptnavigation">
+            <ul>
+                {% for item in site.nav %}
+                    {% set url = m.href(site, item.href) %}
+                    <li><a href="{{ url }}"{% if url == app.request.pathInfo %} aria-current="page"{% endif %}>{{ item.label }}</a></li>
+                {% endfor %}
+            </ul>
+            <a class="btn btn--small" href="{{ m.href(site, site.nav_cta.href) }}">{{ site.nav_cta.label }}</a>
+        </nav>
+    </div>
+</header>
+
+<main id="main" tabindex="-1">
+    {% block body %}{% endblock %}
+</main>
+
+<footer class="site-footer">
+    <div class="container site-footer__inner">
+        <div>
+            <a class="brand" href="{{ path('site_home') }}">
+                {% include 'site/_logo.html.twig' %}
+                <span class="brand__name">{{ site.brand.name }}</span>
+            </a>
+            <p class="site-footer__text">{{ site.footer.text }}</p>
+        </div>
+        <nav aria-label="Rechtliches">
+            <ul class="site-footer__links">
+                {% for link in site.footer.links %}
+                    <li><a href="{{ path(link.route) }}"{% if route is defined and route == link.route %} aria-current="page"{% endif %}>{{ link.label }}</a></li>
+                {% endfor %}
+            </ul>
+        </nav>
+        <p class="site-footer__copyright">{{ site.footer.copyright|replace({'%year%': 'now'|date('Y')}) }}</p>
+    </div>
+</footer>
+</body>
+</html>

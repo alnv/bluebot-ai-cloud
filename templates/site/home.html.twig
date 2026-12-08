@@ -1,0 +1,137 @@
+{% extends 'site/base.html.twig' %}
+{% import 'site/_macros.html.twig' as m %}
+{% import 'site/_icons.html.twig' as i %}
+
+{# Start page: ProSearch AI for Contao, then the prepaid credit. Texts: content/home.yaml,
+   packages: app.paddle.packages, prices: app.models #}
+{% block body_class %}page-home{% endblock %}
+
+{% block body %}
+    {% set hero = page.hero %}
+    <section class="hero" aria-labelledby="hero-title">
+        <div class="hero__glow" aria-hidden="true"></div>
+        <canvas class="hero__network" aria-hidden="true" data-network></canvas>
+        <div class="container hero__inner">
+            <div class="hero__content">
+                <p class="eyebrow hero__eyebrow">{{ hero.eyebrow }}</p>
+                <h1 id="hero-title" class="hero__title">
+                    {{ hero.title }}
+                    <span class="gradient-text">{{ hero.title_accent }}</span>
+                </h1>
+                <p class="hero__text">{{ hero.text }}</p>
+                <p class="hero__claim">{{ hero.claim }}</p>
+                <div class="btn-row">
+                    <a class="btn" href="{{ m.href(site, hero.primary.href) }}">{{ hero.primary.label }}</a>
+                    <a class="btn btn--ghost" href="{{ m.href(site, hero.secondary.href) }}">{{ hero.secondary.label }}</a>
+                </div>
+            </div>
+            {% include 'site/_robot.html.twig' %}
+        </div>
+    </section>
+
+    {# Was ist ProSearch? #}
+    {% set prosearch = page.prosearch %}
+    <section class="section" id="{{ prosearch.id }}" aria-labelledby="{{ prosearch.id }}-title">
+        <div class="container split">
+            <div>
+                {{ m.section_head(prosearch, prosearch.id ~ '-title') }}
+                <div class="prose" data-reveal>
+                    {% for paragraph in prosearch.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+                </div>
+            </div>
+            <ul class="checklist" role="list" data-reveal>
+                {% for item in prosearch.points %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+        </div>
+    </section>
+
+    {# Funktionen #}
+    {% set features = page.features %}
+    <section class="section section--alt" id="{{ features.id }}" aria-labelledby="{{ features.id }}-title">
+        <div class="container">
+            {{ m.section_head(features, features.id ~ '-title') }}
+            <ul class="cards cards--three" role="list">
+                {% for item in features.items %}
+                    <li class="card" data-reveal>
+                        <span class="card__icon">{{ i.icon(item.icon) }}</span>
+                        <h3 class="card__title">{{ item.title }}</h3>
+                        <p>{{ item.text }}</p>
+                    </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </section>
+
+    {# So funktioniert's #}
+    {% set start = page.start %}
+    <section class="section" id="{{ start.id }}" aria-labelledby="{{ start.id }}-title">
+        <div class="container">
+            {{ m.section_head(start, start.id ~ '-title') }}
+            <ol class="cases cases--steps" role="list">
+                {% for step in start.steps %}
+                    <li class="case" data-reveal>
+                        <span class="case__number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+                        <h3 class="case__title">{{ step.title }}</h3>
+                        <p>{{ step.text }}</p>
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+    </section>
+
+    {# Guthaben #}
+    {% set pricing = page.pricing %}
+    <section class="section section--alt" id="{{ pricing.id }}" aria-labelledby="{{ pricing.id }}-title">
+        <div class="container">
+            {{ m.section_head(pricing, pricing.id ~ '-title') }}
+
+            <ul class="plans" role="list">
+                {% for package in packages %}
+                    {% set info = pricing.packages[package.id] ?? {} %}
+                    <li class="plan{% if info.highlight is defined %} plan--highlight{% endif %}" data-reveal>
+                        {% if info.highlight is defined %}<span class="plan__badge">{{ info.highlight }}</span>{% endif %}
+                        {% if info.title is defined %}<h3 class="plan__title">{{ info.title }}</h3>{% endif %}
+                        <p class="plan__price">{{ package.amountEur }}&nbsp;€</p>
+                        <p class="plan__tax">{{ pricing.tax_note }}</p>
+                        {% if info.text is defined %}<p class="plan__text">{{ info.text }}</p>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+
+            {% include 'site/_model_prices.html.twig' with {title: pricing.models_title, note: pricing.models_note, uses: pricing.model_use} %}
+
+            <div class="pricing-info" data-reveal>
+                <div>
+                    <h3>{{ pricing.examples_title }}</h3>
+                    <ul>{% for item in pricing.examples %}<li>{{ item }}</li>{% endfor %}</ul>
+                </div>
+                <div>
+                    <ul>
+                        {% for item in pricing.notes %}<li>{{ item }}</li>{% endfor %}
+                        <li><a href="{{ path('site_agb') }}">{{ pricing.terms }}</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# FAQ #}
+    {% set faq = page.faq %}
+    <section class="section" id="{{ faq.id }}" aria-labelledby="{{ faq.id }}-title">
+        <div class="container container--narrow">
+            {{ m.section_head(faq, faq.id ~ '-title') }}
+            <div class="faq">
+                {% for item in faq.items %}
+                    <details class="faq__item">
+                        <summary>{{ item.question }}</summary>
+                        <p>{{ item.answer }}</p>
+                    </details>
+                {% endfor %}
+            </div>
+            <p class="faq__support">
+                {{ page.support.text }}
+                <a href="{{ m.href(site, page.support.link.href) }}">{{ page.support.link.label }}</a>
+            </p>
+        </div>
+    </section>
+{% endblock %}

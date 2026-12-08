@@ -1,0 +1,98 @@
+# Allgemeine Geschäftsbedingungen for bluebot AI Cloud only (SaaS). Project work is contracted separately and
+# must not be mentioned here: Paddle reviews this website.
+#
+# DRAFT: must be reviewed by a lawyer before going live (especially § 5 Paddle / right of withdrawal and
+# § 9 remaining credit on account deletion). Placeholders are in [square brackets]. Set draft: false afterwards.
+#
+# version must match app.legal.terms_version (config/packages/app.yaml): customers accept
+# exactly this version at registration. Change both together.
+title: Allgemeine Geschäftsbedingungen (AGB)
+version: '2026-11'
+draft: true
+updated: '2026-12'
+intro: Allgemeine Geschäftsbedingungen für die Nutzung von bluebot AI Cloud.
+sections:
+  - heading: § 1 Geltungsbereich und Anbieter
+    paragraphs:
+      - 'Diese AGB gelten für alle Verträge zwischen Alexander Naumov, Inhaber von Bluebot, Schöllbronner Str. 37a, 76275 Ettlingen, Deutschland („Bluebot“, „wir“) und seinen Kundinnen und Kunden („Kunde“) über die Nutzung des Dienstes bluebot AI Cloud („Dienst“).'
+      - "Kontakt: Telefon +49 175 8868980, E-Mail mail@alexandernaumov.de\nUmsatzsteuer-Identifikationsnummer: DE302797139"
+      - Abweichende Bedingungen des Kunden gelten nur, wenn wir ihnen ausdrücklich schriftlich zustimmen.
+      - Kunde kann ein Verbraucher (§ 13 BGB) oder ein Unternehmer (§ 14 BGB) sein. Regelungen, die nur für eine der beiden Gruppen gelten, sind entsprechend gekennzeichnet.
+
+  - heading: § 2 Registrierung und Vertragsschluss
+    paragraphs:
+      - Die Nutzung des Dienstes setzt ein Kundenkonto voraus. Mit der Registrierung gibt der Kunde ein Angebot auf Abschluss eines Nutzungsvertrags ab; der Vertrag kommt mit der Bestätigung der E-Mail-Adresse zustande.
+      - Die Angaben bei der Registrierung müssen wahr und vollständig sein. Änderungen sind im Kundenkonto zu aktualisieren. Die Registrierung ist volljährigen, unbeschränkt geschäftsfähigen Personen vorbehalten.
+      - Ein Anspruch auf Abschluss eines Vertrags besteht nicht.
+
+  - heading: § 3 Leistungen
+    paragraphs:
+      - Der Dienst stellt über eine Programmierschnittstelle (API) KI-Modelle zur Textgenerierung und zur Erzeugung von Embeddings bereit. Die jeweils verfügbaren Modelle und ihre Preise ergeben sich aus der aktuellen Preisliste.
+      - Zur Erbringung der Leistung setzen wir Rechenzentrumsbetreiber als Unterauftragnehmer ein. Die Verarbeitung der Anfragen findet in der Europäischen Union statt.
+      - Wir bemühen uns um eine hohe Verfügbarkeit, schulden jedoch keine bestimmte Verfügbarkeit, soweit nichts anderes vereinbart ist. Wartungsarbeiten und Störungen bei Unterauftragnehmern können zu Einschränkungen führen.
+      - Anfragen können zum Schutz des Dienstes begrenzt werden (Rate-Limits). Wir dürfen Modelle durch gleichwertige oder bessere Modelle ersetzen oder einstellen; über wesentliche Änderungen informieren wir rechtzeitig.
+
+  - heading: § 4 Guthaben und Preise
+    paragraphs:
+      - Der Dienst wird über ein Prepaid-Guthaben abgerechnet. Der Kunde lädt Guthaben in den angebotenen Paketen auf. Die Nutzung wird nach Verbrauch (Anzahl der verarbeiteten Tokens) gemäß der zum Zeitpunkt der Nutzung gültigen Preisliste vom Guthaben abgebucht.
+      - Fehlgeschlagene Anfragen, die auf eine Störung bei uns oder unseren Unterauftragnehmern zurückgehen, werden nicht berechnet.
+      - Reicht das Guthaben nicht aus, werden weitere Anfragen abgelehnt, bis Guthaben aufgeladen wird.
+      - Aufgeladenes Guthaben verfällt nicht. Eine Auszahlung von Guthaben ist ausgeschlossen, soweit gesetzlich nichts anderes vorgeschrieben ist.
+      - Preisänderungen gelten nur für künftigen Verbrauch und werden mindestens [30] Tage vorher angekündigt.
+
+  - heading: § 5 Zahlungsabwicklung
+    paragraphs:
+      - 'Der Verkauf von Guthaben erfolgt über unseren Vertriebspartner Paddle.com Market Limited („Paddle“), der als Verkäufer (Merchant of Record) auftritt. Für den Kauf gelten ergänzend die Käuferbedingungen von Paddle (https://www.paddle.com/legal/checkout-buyer-terms). Paddle stellt die Rechnung aus und wickelt die Zahlung, Steuern und etwaige Erstattungen ab.'
+      - Preise werden Unternehmern netto zuzüglich der gesetzlichen Umsatzsteuer, Verbrauchern als Bruttopreise angezeigt.
+
+  - heading: § 6 Widerrufsrecht für Verbraucher
+    paragraphs:
+      - Verbrauchern steht ein gesetzliches Widerrufsrecht zu. Da der Kauf von Guthaben mit Paddle als Verkäufer zustande kommt, richten sich Widerrufsrecht und Widerrufsbelehrung nach den Käuferbedingungen von Paddle.
+      - '[Prüfen: Hinweise zum vorzeitigen Erlöschen des Widerrufsrechts bei digitalen Leistungen und Abstimmung mit Paddle.]'
+
+  - heading: § 7 Pflichten des Kunden
+    paragraphs:
+      - 'Der Kunde ist verpflichtet:'
+    list:
+      - API-Schlüssel geheim zu halten und vor dem Zugriff Dritter zu schützen; bei Verdacht auf Missbrauch den Schlüssel unverzüglich zu sperren oder uns zu informieren,
+      - den Dienst nicht für rechtswidrige Zwecke zu nutzen, insbesondere keine Inhalte zu verarbeiten oder zu erzeugen, die gegen geltendes Recht oder Rechte Dritter verstoßen,
+      - keine Angriffe auf den Dienst durchzuführen und Rate-Limits nicht zu umgehen,
+      - personenbezogene Daten nur zu verarbeiten, wenn dafür eine Rechtsgrundlage besteht; Unternehmer schließen hierfür bei Bedarf einen Auftragsverarbeitungsvertrag mit uns ab,
+      - die Nutzungsbedingungen der jeweiligen Modellanbieter zu beachten, soweit wir auf diese hinweisen.
+    paragraphs_after:
+      - Für Kosten, die durch die Nutzung seiner API-Schlüssel entstehen, haftet der Kunde, sofern er den Missbrauch zu vertreten hat. Bei schwerwiegenden Verstößen dürfen wir den Zugang vorübergehend sperren.
+
+  - heading: § 8 KI-generierte Inhalte
+    paragraphs:
+      - Ergebnisse von KI-Modellen werden automatisiert erzeugt und können unvollständig, ungenau oder falsch sein. Der Kunde prüft die Ergebnisse vor ihrer Verwendung eigenverantwortlich.
+      - Setzt der Kunde den Dienst in eigenen Anwendungen ein, ist er für die Einhaltung der dort geltenden Pflichten verantwortlich, insbesondere der Transparenzpflichten nach Art. 50 der KI-Verordnung (EU) 2024/1689.
+      - Rechte an den Eingaben verbleiben beim Kunden. Die Ergebnisse darf der Kunde im Rahmen der geltenden Gesetze frei nutzen.
+
+  - heading: § 9 Datenschutz
+    paragraphs:
+      - Inhalte von Anfragen und Antworten werden von uns nicht gespeichert. Zur Abrechnung und zum Schutz des Dienstes speichern wir Metadaten wie Zeitpunkt, Modell, Anzahl der Tokens, Kosten und Status.
+      - Einzelheiten regelt unsere Datenschutzerklärung (https://bluebot-it.com/datenschutz).
+
+  - heading: § 10 Laufzeit, Kündigung und Kontolöschung
+    paragraphs:
+      - Der Nutzungsvertrag läuft auf unbestimmte Zeit und kann vom Kunden jederzeit durch Löschung des Kundenkontos beendet werden.
+      - Wir können den Vertrag mit einer Frist von [4 Wochen] ordentlich kündigen. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.
+      - '[Prüfen: Mit der Löschung des Kundenkontos verfällt ein verbleibendes Guthaben. Für Verbraucher und bei Kündigung durch uns ist eine Erstattung des Restguthabens zu regeln.]'
+      - Abrechnungsrelevante Daten werden nach der Löschung für die gesetzlichen Aufbewahrungsfristen in pseudonymisierter Form aufbewahrt.
+
+  - heading: § 11 Haftung
+    paragraphs:
+      - Wir haften unbeschränkt bei Vorsatz und grober Fahrlässigkeit, bei der Verletzung von Leben, Körper oder Gesundheit sowie nach dem Produkthaftungsgesetz.
+      - Bei leicht fahrlässiger Verletzung wesentlicher Vertragspflichten (Pflichten, deren Erfüllung die ordnungsgemäße Durchführung des Vertrags überhaupt erst ermöglicht und auf deren Einhaltung der Kunde regelmäßig vertrauen darf) ist die Haftung auf den vertragstypischen, vorhersehbaren Schaden begrenzt.
+      - Im Übrigen ist die Haftung für leichte Fahrlässigkeit ausgeschlossen. Gegenüber Unternehmern ist die Haftung bei leichter Fahrlässigkeit zudem der Höhe nach auf die in den letzten zwölf Monaten vor dem Schadensereignis gezahlten Entgelte begrenzt.
+
+  - heading: § 12 Änderungen dieser AGB
+    paragraphs:
+      - Wir können diese AGB mit Wirkung für die Zukunft ändern, soweit dies aus sachlichen Gründen erforderlich ist (z. B. geänderte Rechtslage, neue Leistungen) und den Kunden nicht unangemessen benachteiligt. Änderungen teilen wir mindestens [6 Wochen] vor ihrem Inkrafttreten per E-Mail mit.
+      - Widerspricht der Kunde nicht bis zum Inkrafttreten, gelten die Änderungen als angenommen. Auf diese Folge weisen wir in der Mitteilung gesondert hin. Im Fall des Widerspruchs können beide Seiten den Vertrag zum Zeitpunkt des Inkrafttretens kündigen.
+
+  - heading: § 13 Schlussbestimmungen
+    paragraphs:
+      - Es gilt das Recht der Bundesrepublik Deutschland unter Ausschluss des UN-Kaufrechts. Gegenüber Verbrauchern gilt diese Rechtswahl nur, soweit dadurch nicht zwingende Schutzvorschriften des Staates ihres gewöhnlichen Aufenthalts entzogen werden.
+      - Ist der Kunde Kaufmann, juristische Person des öffentlichen Rechts oder öffentlich-rechtliches Sondervermögen, ist Gerichtsstand Ettlingen.
+      - Sollten einzelne Bestimmungen unwirksam sein, bleibt die Wirksamkeit der übrigen Bestimmungen unberührt.

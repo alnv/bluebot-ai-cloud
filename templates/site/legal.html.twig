@@ -1,0 +1,47 @@
+{% extends 'site/base.html.twig' %}
+
+{% block title %}{{ legal.title }} – {{ site.brand.name }}{% endblock %}
+{% block description %}{{ legal.intro ?? legal.title }}{% endblock %}
+{% block robots %}{% if legal.draft ?? false %}<meta name="robots" content="noindex">{% endif %}{% endblock %}
+{% block body_class %}page-legal{% endblock %}
+
+{% block body %}
+    <article class="legal">
+        <div class="container container--narrow">
+            <header class="legal__head">
+                <h1>{{ legal.title }}</h1>
+                {% if legal.intro is defined %}<p class="lead">{{ legal.intro }}</p>{% endif %}
+                <p class="legal__meta">
+                    Stand: {{ legal.updated }}{% if legal.version is defined %} · Version {{ legal.version }}{% endif %}
+                </p>
+            </header>
+
+            {% if legal.draft ?? false %}
+                <p class="notice" role="note">Entwurf: Diese Seite enthält Platzhalter und ist noch nicht rechtlich geprüft.</p>
+            {% endif %}
+
+            {% if legal.sections|length > 4 %}
+                <nav class="legal__toc" aria-label="Inhalt">
+                    <ol>
+                        {% for section in legal.sections %}
+                            <li><a href="#abschnitt-{{ loop.index }}">{{ section.heading }}</a></li>
+                        {% endfor %}
+                    </ol>
+                </nav>
+            {% endif %}
+
+            {% for section in legal.sections %}
+                <section class="legal__section" aria-labelledby="abschnitt-{{ loop.index }}">
+                    <h2 id="abschnitt-{{ loop.index }}">{{ section.heading }}</h2>
+                    {% for paragraph in section.paragraphs ?? [] %}<p>{{ paragraph|legal_text }}</p>{% endfor %}
+                    {% if section.list is defined %}
+                        <ul>{% for item in section.list %}<li>{{ item|legal_text }}</li>{% endfor %}</ul>
+                    {% endif %}
+                    {% for paragraph in section.paragraphs_after ?? [] %}<p>{{ paragraph|legal_text }}</p>{% endfor %}
+                </section>
+            {% endfor %}
+
+            <p class="legal__back"><a href="{{ path('site_home') }}">← {{ site.footer.back_home }}</a></p>
+        </div>
+    </article>
+{% endblock %}

@@ -1,0 +1,61 @@
+{% extends 'site/base.html.twig' %}
+{% import 'site/_macros.html.twig' as m %}
+
+{# Page /api. Texts: content/api.yaml; base URL from app.public_url, models from app.models #}
+{% block title %}{{ page.title }} – {{ site.brand.name }}{% endblock %}
+{% block description %}{{ page.intro }}{% endblock %}
+{% block body_class %}page-api{% endblock %}
+
+{% block body %}
+    <article class="legal api-page">
+        <div class="container container--narrow">
+            <header class="legal__head">
+                <h1>{{ page.title }}</h1>
+                <p class="lead">{{ page.intro }}</p>
+                <p class="api-page__base">Basis-URL: <code>{{ base_url }}</code></p>
+            </header>
+
+            {% for section in page.sections %}
+                <section class="legal__section" aria-labelledby="{{ section.id }}">
+                    <h2 id="{{ section.id }}">{{ section.title }}</h2>
+                    {% for paragraph in section.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+                </section>
+            {% endfor %}
+
+            <section class="legal__section" aria-labelledby="endpunkte">
+                <h2 id="endpunkte">{{ page.endpoints_title }}</h2>
+                <div class="price-table__scroll">
+                    <table class="endpoint-table">
+                        <tbody>
+                            {% for endpoint in page.endpoints %}
+                                <tr>
+                                    <th scope="row"><span class="method">{{ endpoint.method }}</span> <code>{{ endpoint.path }}</code></th>
+                                    <td>{{ endpoint.text }}</td>
+                                </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+            <section class="legal__section" aria-labelledby="beispiel">
+                <h2 id="beispiel">{{ page.example_title }}</h2>
+                <pre class="code-block" tabindex="0" aria-label="Beispielaufruf"><code>curl {{ base_url }}/chat/completions \
+  -H "Authorization: Bearer sk_live_…" \
+  -H "Content-Type: application/json" \
+  -d '{"model": "{{ (models|filter(mo => mo.type.value == 'text')|first).id ?? 'gpt-oss-120b' }}",
+       "messages": [{"role": "user", "content": "Hallo!"}]}'</code></pre>
+            </section>
+
+            <section class="legal__section">
+                {% include 'site/_model_prices.html.twig' with {title: page.models_title, note: page.models_note, uses: {text: 'Text', embedding: 'Embeddings'}} %}
+            </section>
+
+            <section class="legal__section" aria-labelledby="hinweise">
+                <h2 id="hinweise">{{ page.notes_title }}</h2>
+                <ul>{% for item in page.notes %}<li>{{ item }}</li>{% endfor %}</ul>
+                <p><a href="{{ path(page.spec.route) }}">{{ page.spec.label }}</a></p>
+            </section>
+        </div>
+    </article>
+{% endblock %}

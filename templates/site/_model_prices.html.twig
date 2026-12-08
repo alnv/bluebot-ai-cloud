@@ -1,0 +1,25 @@
+{# Sell prices per model from app.models (purchase price × markup). Parameters: title, note, uses (type → label) #}
+{% import 'site/_macros.html.twig' as m %}
+<div class="price-table" data-reveal>
+    <h3>{{ title }}</h3>
+    <div class="price-table__scroll">
+        <table>
+            <thead>
+                <tr><th scope="col">Modell</th><th scope="col">Einsatz</th><th scope="col">Preis</th></tr>
+            </thead>
+            <tbody>
+                {% for model in models %}
+                    <tr>
+                        <th scope="row"><code>{{ model.id }}</code></th>
+                        <td>{{ uses[model.type.value] ?? model.type.value }}</td>
+                        <td>
+                            Eingabe {{ m.eur(model.sellInputPer1m) }}
+                            {%- if model.sellOutputPer1m > 0 %} · Ausgabe {{ m.eur(model.sellOutputPer1m) }}{% endif %}
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    <p class="price-table__note">{{ note }}</p>
+</div>

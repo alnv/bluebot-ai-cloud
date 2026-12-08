@@ -1,0 +1,95 @@
+# Datenschutzerklärung of bluebot AI Cloud (this app's website and the API). No web analytics, no consent banner.
+#
+# DRAFT: must be reviewed by a lawyer / data protection officer before going live. Placeholders are in
+# [square brackets]. Set draft: false afterwards.
+#
+# version must match app.legal.privacy_version (config/packages/app.yaml): customers accept
+# exactly this version at registration. Change both together. The retention periods below follow the cloud's
+# config (app.registration, app.retention, app.archive); adjust them here when the config changes.
+title: Datenschutzerklärung
+version: '2026-11'
+draft: true
+updated: '2026-12'
+intro: Informationen zur Verarbeitung personenbezogener Daten auf dieser Website und bei der Nutzung von bluebot AI Cloud.
+sections:
+  - heading: 1. Verantwortlicher
+    paragraphs:
+      - "Bluebot\nInhaber: Alexander Naumov\nSchöllbronner Str. 37a\n76275 Ettlingen\nDeutschland\nTelefon: +49 175 8868980\nE-Mail: mail@alexandernaumov.de"
+
+  - heading: 2. Überblick
+    paragraphs:
+      - Wir verarbeiten personenbezogene Daten nur, soweit es für den Betrieb dieser Website und unseres Dienstes bluebot AI Cloud erforderlich ist. Auf dieser Website setzen wir keine Cookies, keine Webanalyse und keine Werbung ein und binden keine externen Schriftarten oder Inhalte von Drittanbietern ein.
+
+  - heading: 3. Besuch dieser Website
+    paragraphs:
+      - 'Beim Aufruf der Website verarbeitet der Webserver technisch notwendige Daten: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, übertragene Datenmenge, Referrer sowie Browser und Betriebssystem. Diese Daten sind erforderlich, um die Website auszuliefern und ihre Sicherheit zu gewährleisten.'
+      - 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren Betrieb). Server-Logdateien werden nach [7] Tagen gelöscht, sofern sie nicht zur Aufklärung eines Sicherheitsvorfalls benötigt werden.'
+      - 'Hosting: [Name und Anschrift des Hosters, Serverstandort]. Mit dem Hoster besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.'
+
+  - heading: 4. Kontaktaufnahme
+    paragraphs:
+      - Wenn Sie uns per E-Mail kontaktieren, verarbeiten wir Ihre Angaben (Name, E-Mail-Adresse, Inhalt der Nachricht), um Ihre Anfrage zu beantworten. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO, soweit Ihre Anfrage auf einen Vertrag zielt, im Übrigen Art. 6 Abs. 1 lit. f DSGVO.
+      - Wir löschen die Daten, wenn die Anfrage erledigt ist und keine gesetzlichen Aufbewahrungspflichten bestehen.
+
+  - heading: 5. bluebot AI Cloud – Kundenkonto
+    paragraphs:
+      - 'Für die Registrierung und die Verwaltung des Kundenkontos verarbeiten wir: E-Mail-Adresse, Name, Kundentyp (Verbraucher oder Unternehmen), bei Unternehmen Firmenname und Umsatzsteuer-ID, Rechnungsanschrift, die akzeptierte Version der AGB und dieser Datenschutzerklärung sowie optional eine abweichende E-Mail-Adresse für Benachrichtigungen und eine Webhook-Adresse.'
+      - Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertrag).
+      - Zum Schutz vor Missbrauch wird die Zahl der Registrierungsversuche je IP-Adresse und E-Mail-Domain kurzzeitig begrenzt. Die IP-Adresse wird dafür nur flüchtig im Zwischenspeicher gehalten und nicht dem Kundenkonto zugeordnet (Art. 6 Abs. 1 lit. f DSGVO).
+      - Registrierungen, deren E-Mail-Adresse nicht innerhalb von 7 Tagen bestätigt wird, werden gelöscht.
+
+  - heading: 6. bluebot AI Cloud – Nutzung der API
+    paragraphs:
+      - Anfragen an die API werden zur Verarbeitung an unseren Unterauftragsverarbeiter OVH SAS (OVHcloud AI Endpoints, Rechenzentren in der Europäischen Union) weitergeleitet. Die Inhalte Ihrer Anfragen (Prompts, Texte für Embeddings) und die Antworten der Modelle werden von uns nicht gespeichert und nicht protokolliert.
+      - 'Zur Abrechnung, Missbrauchserkennung und Fehleranalyse speichern wir Metadaten jeder Anfrage: Zeitpunkt, verwendeter API-Schlüssel, Modell, Anzahl der Tokens, Kosten, Antwortzeit und Status.'
+      - Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO (Vertrag) sowie Art. 6 Abs. 1 lit. c DSGVO (steuer- und handelsrechtliche Aufbewahrungspflichten).
+      - 'Verarbeiten Sie mit dem Dienst personenbezogene Daten Dritter (z. B. in Ihren Texten), handeln wir insoweit als Ihr Auftragsverarbeiter. Unternehmen können hierfür einen Vertrag zur Auftragsverarbeitung mit uns abschließen; schreiben Sie uns dazu an mail@alexandernaumov.de.'
+
+  - heading: 7. Zahlungsabwicklung über Paddle
+    paragraphs:
+      - 'Guthaben wird über Paddle.com Market Limited, Judd House, 18–29 Mora Street, London EC1V 8BT, Vereinigtes Königreich („Paddle“) verkauft. Paddle tritt als Verkäufer (Merchant of Record) auf und verarbeitet die für Bestellung, Zahlung, Rechnungsstellung und Steuern erforderlichen Daten in eigener Verantwortung. Es gilt die Datenschutzerklärung von Paddle: https://www.paddle.com/legal/privacy'
+      - Wir übermitteln an Paddle die für den Kauf nötigen Kundendaten (E-Mail-Adresse, Name bzw. Firma, Rechnungsanschrift, Umsatzsteuer-ID) und erhalten von Paddle Bestätigungen über Zahlungen, Erstattungen und Rückbuchungen. Zahlungsdaten wie Kartennummern erhalten wir nicht.
+      - Für das Vereinigte Königreich besteht ein Angemessenheitsbeschluss der EU-Kommission (Art. 45 DSGVO). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.
+
+  - heading: 8. E-Mails und Benachrichtigungen
+    paragraphs:
+      - Wir senden E-Mails, die für das Kundenkonto erforderlich sind (Bestätigung der E-Mail-Adresse, Wiederherstellung des Zugangs, Hinweise auf niedriges oder aufgebrauchtes Guthaben). Zahlungsbelege versendet Paddle. Auf Wunsch senden wir Ereignisse zusätzlich an eine von Ihnen hinterlegte Webhook-Adresse. Werbe-E-Mails versenden wir nicht.
+      - 'E-Mail-Versand: [Name des E-Mail-Dienstleisters, Sitz]. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.'
+
+  - heading: 9. Speicherdauer
+    paragraphs:
+      - 'Wir speichern personenbezogene Daten nur so lange, wie es für den jeweiligen Zweck erforderlich ist:'
+    list:
+      - 'Kundenkonto: bis zur Löschung des Kontos. Bei der Löschung entfernen wir die personenbezogenen Daten sofort; Buchungen bleiben ohne Personenbezug (nur mit interner Kundennummer) für die gesetzlichen Aufbewahrungsfristen erhalten.'
+      - 'Einzelne Verbrauchsbuchungen: 6 volle Monate in der Datenbank, danach zu Monatssummen zusammengefasst und als gesicherte Archivdatei aufbewahrt; Archivdateien werden nach 24 Monaten gelöscht.'
+      - 'Nicht abgerechnete Nutzungs-Metadaten: 730 Tage.'
+      - 'Zahlungsereignisse von Paddle: 1 Jahr.'
+      - 'Aufladungen, Erstattungen und Rechnungsdaten: bis zu 10 Jahre (§ 147 AO, § 257 HGB).'
+      - 'Unbestätigte Registrierungen: 7 Tage.'
+
+  - heading: 10. Empfänger und Auftragsverarbeiter
+    list:
+      - 'Hosting der Website und des Dienstes: [Name, Sitz, Serverstandort]'
+      - 'Ausführung der KI-Modelle: OVH SAS, 2 rue Kellermann, 59100 Roubaix, Frankreich (Rechenzentren in der EU)'
+      - 'Zahlungsabwicklung: Paddle.com Market Limited (eigenständig Verantwortlicher, siehe Abschnitt 7)'
+      - 'E-Mail-Versand: [Name, Sitz]'
+    paragraphs_after:
+      - Eine Übermittlung in Drittländer außerhalb der EU bzw. des EWR findet, abgesehen von Paddle (Vereinigtes Königreich, Angemessenheitsbeschluss), nicht statt.
+
+  - heading: 11. Sicherheit
+    paragraphs:
+      - Alle Verbindungen sind per TLS verschlüsselt. API-Schlüssel speichern wir nur als Hash, Webhook-Geheimnisse verschlüsselt. Protokolle enthalten keine Inhalte von Anfragen und keine vollständigen API-Schlüssel.
+
+  - heading: 12. Ihre Rechte
+    paragraphs:
+      - 'Sie haben das Recht auf Auskunft (Art. 15 DSGVO), Berichtigung (Art. 16), Löschung (Art. 17), Einschränkung der Verarbeitung (Art. 18), Datenübertragbarkeit (Art. 20) und Widerspruch gegen Verarbeitungen auf Grundlage berechtigter Interessen (Art. 21).'
+      - 'Wenden Sie sich dazu an die oben genannte Adresse. Ihr Kundenkonto können Sie jederzeit selbst löschen.'
+      - 'Sie haben zudem das Recht, sich bei einer Datenschutz-Aufsichtsbehörde zu beschweren, zum Beispiel bei der für uns zuständigen Behörde: Der Landesbeauftragte für den Datenschutz und die Informationsfreiheit Baden-Württemberg, Lautenschlagerstraße 20, 70173 Stuttgart.'
+
+  - heading: 13. Keine automatisierte Entscheidungsfindung
+    paragraphs:
+      - Eine automatisierte Entscheidungsfindung einschließlich Profiling im Sinne von Art. 22 DSGVO findet nicht statt.
+
+  - heading: 14. Änderungen
+    paragraphs:
+      - Wir passen diese Datenschutzerklärung an, wenn sich unsere Verarbeitung oder die Rechtslage ändert. Es gilt die jeweils auf dieser Seite veröffentlichte Fassung; Kundinnen und Kunden von bluebot AI Cloud informieren wir über wesentliche Änderungen per E-Mail.

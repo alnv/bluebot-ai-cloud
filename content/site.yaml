@@ -1,0 +1,40 @@
+# Public website of bluebot AI Cloud: brand, navigation, footer, contact.
+# Keep the website about the product only (ProSearch AI and prepaid credit): no consulting or development services.
+# Paddle reviews this website and does not support services.
+brand:
+  name: bluebot AI Cloud
+
+# Support address (mailto links)
+contact:
+  email: mail@alexandernaumov.de
+  subject: Anfrage bluebot AI Cloud
+
+meta:
+  title: ProSearch KI für Contao – semantische Suche und KI-Antworten | bluebot AI Cloud
+  description: >-
+    Semantische Suche und KI-Antworten für Contao-Websites mit ProSearch. Abrechnung über Prepaid-Guthaben ab 10 €,
+    ohne Abo, Verarbeitung in der EU.
+
+# '#anchor' = section of the start page, '/path' = own page
+nav:
+  - { label: ProSearch, href: '#prosearch' }
+  - { label: Funktionen, href: '#funktionen' }
+  - { label: So funktioniert's, href: '#start' }
+  - { label: Guthaben, href: '#guthaben' }
+  - { label: FAQ, href: '#faq' }
+  - { label: API, href: /api }
+
+nav_cta: { label: Preise ansehen, href: '#guthaben' }
+skip_link: Zum Inhalt springen
+menu_open: Menü öffnen
+menu_close: Menü schließen
+
+footer:
+  text: 'bluebot AI Cloud – KI-Dienste für Websites, abgerechnet über Prepaid-Guthaben. Anbieter: Bluebot, Inhaber Alexander Naumov.'
+  links:
+    - { label: API, route: site_api }
+    - { label: Impressum, route: site_impressum }
+    - { label: Datenschutz, route: site_datenschutz }
+    - { label: AGB, route: site_agb }
+  copyright: '© %year% Bluebot. Alle Rechte vorbehalten.'
+  back_home: Zur Startseite

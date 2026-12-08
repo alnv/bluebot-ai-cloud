@@ -1,0 +1,43 @@
+# Impressum of bluebot AI Cloud (this app's website and the API).
+# Provider: sole proprietor (Einzelunternehmer) Alexander Naumov, not entered in the commercial register.
+# "Bluebot" is a product/trading name only; the owner's full name must stay in the Impressum.
+# Structure (shared with agb.yaml): sections → heading, paragraphs (plain text, \n = line break), list.
+title: Impressum
+draft: false
+updated: '2026-12'
+sections:
+  - heading: Angaben gemäß § 5 DDG
+    paragraphs:
+      - "Bluebot\nInhaber: Alexander Naumov\nSchöllbronner Str. 37a\n76275 Ettlingen\nDeutschland"
+
+  - heading: Kontakt
+    paragraphs:
+      - "Telefon: +49 175 8868980\nE-Mail: mail@alexandernaumov.de\nWeb: https://alexandernaumov.de"
+
+  - heading: Umsatzsteuer-ID
+    paragraphs:
+      - "Umsatzsteuer-Identifikationsnummer gemäß § 27a Umsatzsteuergesetz:\nDE302797139"
+
+  - heading: Verantwortlich für den Inhalt nach § 18 Abs. 2 MStV
+    paragraphs:
+      - "Alexander Naumov\nSchöllbronner Str. 37a\n76275 Ettlingen"
+
+  - heading: Verbraucherstreitbeilegung
+    paragraphs:
+      - Wir sind nicht bereit und nicht verpflichtet, an Streitbeilegungsverfahren vor einer Verbraucherschlichtungsstelle teilzunehmen.
+
+  - heading: Haftung für Inhalte
+    paragraphs:
+      - Die Inhalte dieser Website wurden mit größter Sorgfalt erstellt. Für die Richtigkeit, Vollständigkeit und Aktualität der Inhalte können wir jedoch keine Gewähr übernehmen. Als Diensteanbieter sind wir für eigene Inhalte auf diesen Seiten nach den allgemeinen Gesetzen verantwortlich. Wir sind jedoch nicht verpflichtet, übermittelte oder gespeicherte fremde Informationen zu überwachen oder nach Umständen zu forschen, die auf eine rechtswidrige Tätigkeit hinweisen.
+
+  - heading: Haftung für Links
+    paragraphs:
+      - Unser Angebot enthält Links zu externen Websites Dritter, auf deren Inhalte wir keinen Einfluss haben. Für die Inhalte der verlinkten Seiten ist stets der jeweilige Anbieter oder Betreiber verantwortlich. Bei Bekanntwerden von Rechtsverletzungen werden wir derartige Links umgehend entfernen.
+
+  - heading: Urheberrecht
+    paragraphs:
+      - Die durch uns erstellten Inhalte und Werke auf diesen Seiten unterliegen dem deutschen Urheberrecht. Vervielfältigung, Bearbeitung, Verbreitung und jede Art der Verwertung außerhalb der Grenzen des Urheberrechts bedürfen der schriftlichen Zustimmung des jeweiligen Autors bzw. Erstellers.
+
+  - heading: Geltungsbereich
+    paragraphs:
+      - Dieses Impressum gilt für diese Website sowie für den Dienst bluebot AI Cloud einschließlich seiner Programmierschnittstellen (API).
