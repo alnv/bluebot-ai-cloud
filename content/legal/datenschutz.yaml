@@ -23,8 +23,8 @@ sections:
   - heading: 3. Besuch dieser Website
     paragraphs:
       - 'Beim Aufruf der Website verarbeitet der Webserver technisch notwendige Daten: IP-Adresse, Datum und Uhrzeit, aufgerufene Seite, übertragene Datenmenge, Referrer sowie Browser und Betriebssystem. Diese Daten sind erforderlich, um die Website auszuliefern und ihre Sicherheit zu gewährleisten.'
-      - 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren Betrieb). Server-Logdateien werden nach [7] Tagen gelöscht, sofern sie nicht zur Aufklärung eines Sicherheitsvorfalls benötigt werden.'
-      - 'Hosting: [Name und Anschrift des Hosters, Serverstandort]. Mit dem Hoster besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.'
+      - 'Rechtsgrundlage ist Art. 6 Abs. 1 lit. f DSGVO (berechtigtes Interesse am sicheren Betrieb). Server-Logdateien werden nach 7 Tagen gelöscht, sofern sie nicht zur Aufklärung eines Sicherheitsvorfalls benötigt werden.'
+      - 'Hosting: Feyer Media GmbH (Hostingwerk), Eibenweg 42, 42111 Wuppertal, Deutschland; Serverstandort: Deutschland. Mit dem Hoster besteht ein Vertrag zur Auftragsverarbeitung nach Art. 28 DSGVO.'
 
   - heading: 4. Kontaktaufnahme
     paragraphs:
@@ -54,7 +54,7 @@ sections:
   - heading: 8. E-Mails und Benachrichtigungen
     paragraphs:
       - Wir senden E-Mails, die für das Kundenkonto erforderlich sind (Bestätigung der E-Mail-Adresse, Wiederherstellung des Zugangs, Hinweise auf niedriges oder aufgebrauchtes Guthaben). Zahlungsbelege versendet Paddle. Auf Wunsch senden wir Ereignisse zusätzlich an eine von Ihnen hinterlegte Webhook-Adresse. Werbe-E-Mails versenden wir nicht.
-      - 'E-Mail-Versand: [Name des E-Mail-Dienstleisters, Sitz]. Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.'
+      - 'E-Mail-Versand: über den Mailserver unseres Hosters Feyer Media GmbH (Hostingwerk), Eibenweg 42, 42111 Wuppertal, Deutschland; die Übertragung erfolgt verschlüsselt (TLS). Rechtsgrundlage ist Art. 6 Abs. 1 lit. b DSGVO.'
 
   - heading: 9. Speicherdauer
     paragraphs:
@@ -69,10 +69,10 @@ sections:
 
   - heading: 10. Empfänger und Auftragsverarbeiter
     list:
-      - 'Hosting der Website und des Dienstes: [Name, Sitz, Serverstandort]'
+      - 'Hosting der Website und des Dienstes: Feyer Media GmbH (Hostingwerk), Eibenweg 42, 42111 Wuppertal, Deutschland'
       - 'Ausführung der KI-Modelle: OVH SAS, 2 rue Kellermann, 59100 Roubaix, Frankreich (Rechenzentren in der EU)'
       - 'Zahlungsabwicklung: Paddle.com Market Limited (eigenständig Verantwortlicher, siehe Abschnitt 7)'
-      - 'E-Mail-Versand: [Name, Sitz]'
+      - 'E-Mail-Versand: Feyer Media GmbH (Hostingwerk), Eibenweg 42, 42111 Wuppertal, Deutschland'
     paragraphs_after:
       - Eine Übermittlung in Drittländer außerhalb der EU bzw. des EWR findet, abgesehen von Paddle (Vereinigtes Königreich, Angemessenheitsbeschluss), nicht statt.
 
