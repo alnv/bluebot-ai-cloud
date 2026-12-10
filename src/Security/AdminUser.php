@@ -13,6 +13,8 @@ final class AdminUser implements UserInterface
         return ['ROLE_ADMIN'];
     }
 
+    // nothing to erase: the user holds no secrets (Symfony 7.3+ expects the marker)
+    #[\Deprecated]
     public function eraseCredentials(): void
     {
     }

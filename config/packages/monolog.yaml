@@ -57,9 +57,7 @@ when@prod:
                     VERBOSITY_VERBOSE: WARNING
                     VERBOSITY_VERY_VERBOSE: INFO
                     VERBOSITY_DEBUG: DEBUG
+            # deprecation notices are discarded in production (check them in dev: var/log/dev.log)
             deprecation:
-                type: rotating_file
+                type: "null"
                 channels: [deprecation]
-                path: "%kernel.logs_dir%/deprecations.log"
-                max_files: 7
-                formatter: monolog.formatter.json

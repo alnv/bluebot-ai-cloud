@@ -75,7 +75,7 @@ final class TopupController extends AbstractApiController
         $limit = $this->queryLimit($request);
         $qb = $this->em->getRepository(Topup::class)->createQueryBuilder('t')
             ->where('t.customer = :c')->setParameter('c', $this->customer())
-            ->orderBy('t.id', 'DESC')
+            ->orderBy('t.id', \SortDirection::Descending)
             ->setMaxResults($limit + 1);
         if ($after = $request->query->get('starting_after')) {
             $qb->andWhere('t.id < :after')->setParameter('after', (string) $after);
