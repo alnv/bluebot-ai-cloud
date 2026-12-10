@@ -103,6 +103,17 @@ final class PaddleTopupTest extends ApiTestCase
         self::assertStringContainsString('_ptxn='.$t['txn'], $res['checkout_url']);
     }
 
+    public function testListLeavesOutPendingTopupsUnlessAskedFor(): void
+    {
+        $t = $this->createTopup('prosearch_10', 'prosearch');
+
+        self::assertSame([], $this->api('GET', '/api/v1/topups', null, $t['key'])['data']);
+
+        $pending = $this->api('GET', '/api/v1/topups?status=pending', null, $t['key'])['data'];
+        self::assertCount(1, $pending);
+        self::assertSame($t['topup_id'], $pending[0]['id']);
+    }
+
     public function testLegacyCheckoutAliasesUseCanonicalPackageAndWallet(): void
     {
         $t = $this->createTopup('embedding_50', 'embedding');

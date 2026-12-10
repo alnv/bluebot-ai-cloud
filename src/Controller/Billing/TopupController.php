@@ -82,6 +82,9 @@ final class TopupController extends AbstractApiController
         }
         if ($status = $request->query->get('status')) {
             $qb->andWhere('t.status = :s')->setParameter('s', (string) $status);
+        } else {
+            // a pending top-up is only an opened checkout (often abandoned): not listed unless asked for with ?status=pending
+            $qb->andWhere('t.status <> :pending')->setParameter('pending', Topup::PENDING);
         }
         /** @var list<Topup> $rows */
         $rows = $qb->getQuery()->getResult();

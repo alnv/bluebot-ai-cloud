@@ -242,7 +242,7 @@ nelmio_api_doc:
             /api/v1/topups:
                 get:
                     tags: [Top-ups]
-                    summary: List top-ups
+                    summary: List top-ups – without status, pending top-ups (opened but unpaid checkouts) are left out; use status=pending to list them
                     parameters: [ { name: status, in: query, schema: { type: string, enum: [pending, completed, failed, refunded, partially_refunded] } }, { name: limit, in: query, schema: { type: integer, minimum: 1, maximum: 100, default: 50 } }, { name: starting_after, in: query, schema: { type: string }, description: 'Cursor (next_cursor of the previous page)' } ]
                     responses: { '200': { description: Page, content: { application/json: { schema: { type: object } } } } }
                 post:
