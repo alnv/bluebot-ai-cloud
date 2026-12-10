@@ -1,6 +1,6 @@
 # Public website of bluebot AI Cloud: brand, navigation, footer, contact.
 # Keep the website about the product only (AI for websites and prepaid credit): no consulting or development services.
-# Keep it CMS-neutral: Contao is the first integration, TYPO3, WordPress etc. will follow.
+# The start page presents the AI cloud as an API for companies; ProSearch (/prosearch) is the reference with prices and FAQ.
 # Paddle reviews this website and does not support services.
 brand:
   name: bluebot AI Cloud
@@ -11,28 +11,29 @@ contact:
   subject: Anfrage bluebot AI Cloud
 
 meta:
-  title: bluebot AI Cloud – KI für Ihre Website, abgerechnet nach Verbrauch
+  title: bluebot AI Cloud – KI für Ihr Unternehmen per API
   description: >-
-    KI-Funktionen für Websites: Inhalte nach Bedeutung finden und Fragen mit Quellen beantworten. Prepaid-Guthaben ab
-    10 €, ohne Abo, Verarbeitung in der EU.
+    KI-Schnittstelle für Unternehmen: Sprachmodelle, Embeddings für Vektordatenbanken und Function Calling für Websites,
+    Shops und eigene Anwendungen. Prepaid-Guthaben ohne Abo, Verarbeitung in der EU.
 
 # '#anchor' = section of the start page, '/path' = own page
 nav:
   - { label: Produkt, href: '#produkt' }
   - { label: Funktionen, href: '#funktionen' }
-  - { label: So funktioniert's, href: '#start' }
+  - { label: Beispiel, href: '#beispiel' }
   - { label: Guthaben, href: '#guthaben' }
-  - { label: FAQ, href: '#faq' }
+  - { label: ProSearch, href: /prosearch }
   - { label: API, href: /api }
 
-nav_cta: { label: Preise ansehen, href: '#guthaben' }
+nav_cta: { label: Preise ansehen, href: /prosearch#preise }
 skip_link: Zum Inhalt springen
 menu_open: Menü öffnen
 menu_close: Menü schließen
 
 footer:
-  text: 'bluebot AI Cloud – KI-Dienste für Websites, abgerechnet über Prepaid-Guthaben. Anbieter: Bluebot, Inhaber Alexander Naumov.'
+  text: 'bluebot AI Cloud – KI-Schnittstelle für Unternehmen, abgerechnet über Prepaid-Guthaben. Anbieter: Bluebot, Inhaber Alexander Naumov.'
   links:
+    - { label: ProSearch, route: site_prosearch }
     - { label: API, route: site_api }
     - { label: Impressum, route: site_impressum }
     - { label: Datenschutz, route: site_datenschutz }

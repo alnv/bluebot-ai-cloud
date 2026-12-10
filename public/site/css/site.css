@@ -1784,3 +1784,25 @@ html:not(.js) .site-footer__links li:has(.link-button) {
     font-size: .95rem;
     text-align: center;
 }
+
+/* ---------------------------------------------------------------- links below sections, page intro (/prosearch) */
+
+.section-link {
+    margin: 32px 0 0;
+}
+
+.page-intro h1 {
+    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
+    line-height: 1.1;
+    letter-spacing: -.02em;
+    margin: 0;
+}
+
+.page-intro .lead {
+    margin-top: 20px;
+}
+
+.page-intro__steps-title {
+    margin: 72px 0 28px;
+    font-size: 1.5rem;
+}

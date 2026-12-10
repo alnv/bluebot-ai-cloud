@@ -1,80 +1,73 @@
-# Start page of bluebot AI Cloud: AI for websites, then the prepaid credit.
-# Keep the texts independent of a CMS: Contao is the first integration, TYPO3, WordPress etc. will follow.
-# Packages are NOT written here: they come from config/packages/app.yaml (app.paddle.packages),
-# so the page always shows the packages that are charged.
+# Start page of bluebot AI Cloud: the AI cloud as an API for companies (LLM, embeddings, function calling),
+# an example of how it can work, the prepaid model and ProSearch as reference.
+# Packages, prices and FAQ are on /prosearch (content/prosearch.yaml).
 hero:
   eyebrow: bluebot AI Cloud
   title: KI für
-  title_accent: Ihre Website.
+  title_accent: Ihr Unternehmen.
   text: >-
-    bluebot AI Cloud bringt künstliche Intelligenz auf Ihre Website: Besucher finden Inhalte nach ihrer Bedeutung und
-    bekommen kurze Antworten mit Quellen. Abgerechnet wird über ein Prepaid-Guthaben, nur nach Nutzung.
-  claim: Guthaben ab 10 €. Kein Abo. Verarbeitung in der EU.
-  primary: { label: Guthaben und Preise, href: '#guthaben' }
-  secondary: { label: So funktioniert's, href: '#start' }
+    bluebot AI Cloud stellt Ihnen künstliche Intelligenz als Schnittstelle bereit: Sprachmodelle, Embeddings für
+    Vektordatenbanken und Function Calling – für Websites, Shops, Wissensdatenbanken und eigene Anwendungen.
+    Abgerechnet wird über ein Prepaid-Guthaben, nur nach Verbrauch.
 
 product:
   id: produkt
   number: '01'
   eyebrow: Was ist bluebot AI Cloud?
-  title: Ihre Website versteht, was gemeint ist.
+  title: Eine Schnittstelle für Ihre KI-Anwendungen.
   paragraphs:
     - >-
-      bluebot AI Cloud ist ein Dienst, der Ihre Website um KI-Funktionen erweitert. Eine Erweiterung für Ihr
-      Content-Management-System verbindet die Website mit dem Dienst; Einrichtung und Verwaltung erfolgen im Backend.
+      bluebot AI Cloud ist eine KI-Cloud mit einer Schnittstelle für Sprachmodelle (LLM), Embeddings und Function
+      Calling. Die Embeddings füllen Ihre Vektordatenbank, etwa OpenSearch, Elasticsearch oder ChromaDB; die
+      Sprachmodelle beantworten Fragen aus diesen Inhalten und rufen bei Bedarf Ihre eigenen Schnittstellen ab.
     - >-
-      Fragt jemand auf einer Theater-Website nach „Karten für Kinder“, findet die Website auch die
-      „Familienvorstellung“, obwohl kein Wort übereinstimmt. Auf Wunsch steht darüber eine kurze Antwort mit Links zu
-      den Quellen.
+      Typische Einsatzgebiete sind Websites, Online-Shops, Wissensdatenbanken und interne Anwendungen: Inhalte nach
+      ihrer Bedeutung finden, Fragen mit Quellen beantworten und aktuelle Daten wie Preise oder Lagerbestände
+      einbeziehen.
     - >-
-      Abgerechnet wird über ein Prepaid-Guthaben. Ihre Website schickt Anfragen und Inhalte an den Dienst; das
-      Guthaben wird nach Verbrauch belastet.
+      Wir stellen alles als API bereit, kompatibel zum OpenAI-Format. Bezahlt wird über ein Prepaid-Guthaben: kein Abo,
+      keine Grundgebühr, nur der tatsächliche Verbrauch.
   points:
-    - Erweiterung für Ihr CMS, ohne Programmierung
-    - Ohne Guthaben läuft Ihre Website einfach normal weiter
-    - Kosten jederzeit im Wallet sichtbar
+    - Sprachmodelle, Embeddings und Function Calling über eine API
+    - Für Websites, Shops, Wissensdatenbanken und eigene Apps
+    - Prepaid-Guthaben ohne Abo
     - Verarbeitung in Rechenzentren in der EU
+  link: { label: Zur API-Dokumentation, href: /api }
 
 features:
   id: funktionen
   number: '02'
   eyebrow: Funktionen
-  title: Was die KI-Funktionen leisten.
+  title: Was die Schnittstelle bietet.
   items:
-    - icon: search
-      title: Inhalte nach Bedeutung finden
-      text: Besucher finden passende Inhalte auch ohne das richtige Stichwort.
     - icon: chat
-      title: KI-Antworten
-      text: Kurze Antworten mit Quellenangaben, auf Wunsch mit Bewertung per Daumen hoch/runter.
+      title: Sprachmodelle (LLM)
+      text: Antworten, Zusammenfassungen und Dialoge – auf Wunsch als Stream, Wort für Wort.
+    - icon: vector
+      title: Embeddings
+      text: Inhalte als Vektoren für Ihre Vektordatenbank, die Grundlage für die Suche nach Bedeutung.
     - icon: knowledge
-      title: Seiten und Dokumente
-      text: Berücksichtigt Seiten sowie PDF- und Office-Dateien Ihrer Website.
+      title: Antworten aus Ihren Inhalten (RAG)
+      text: Das Sprachmodell antwortet aus Ihren eigenen Dokumenten und nennt die Quellen.
     - icon: flow
-      title: Live-Daten per Function Calling
-      text: Bei Bedarf fragt die KI Ihre eigenen Schnittstellen ab, etwa Preise, Größen oder Lagerbestand – nur lesend und geprüft.
-    - icon: open
-      title: Ausfallsicher
-      text: Ist das Guthaben leer oder der Dienst nicht erreichbar, funktioniert Ihre Website wie gewohnt weiter.
+      title: Function Calling
+      text: Die KI fragt bei Bedarf Ihre Schnittstellen ab, etwa Preise, Verfügbarkeiten oder Termine.
+    - icon: code
+      title: OpenAI-kompatibel
+      text: Vorhandene SDKs und Werkzeuge funktionieren – Basis-URL und API-Key austauschen genügt.
     - icon: server
       title: Europäische Infrastruktur
       text: Verarbeitung in Rechenzentren in der EU. Inhalte von Anfragen werden nicht protokolliert.
 
-start:
-  id: start
+# example flow, shown as a diagram (public/site/img/funktionsweise.svg)
+example:
+  id: beispiel
   number: '03'
-  eyebrow: So funktioniert's
-  title: In vier Schritten startklar.
-  steps:
-    - title: Erweiterung installieren
-      text: Die Erweiterung für Ihr Content-Management-System installieren und einrichten.
-    - title: Konto anlegen
-      text: Im Wallet der Erweiterung ein Konto anlegen und per E-Mail-Code bestätigen.
-    - title: Guthaben aufladen
-      text: Im Wallet ein Paket wählen und über unseren Zahlungspartner Paddle bezahlen. Das Guthaben steht sofort bereit.
-    - title: KI-Funktionen nutzen
-      text: Funktionen im Backend einschalten. Jede Nutzung wird vom Guthaben abgebucht.
-  # diagram below the steps (public/site/img/funktionsweise.svg)
+  eyebrow: Beispiel
+  title: So kann es funktionieren.
+  text: >-
+    Eine Suche auf einer Website nutzt Embeddings, Sprachmodell und Function Calling gleichzeitig: Die Treffer
+    erscheinen sofort, die KI-Antwort und aktuelle Daten aus einem Shop folgen nach wenigen Sekunden.
   diagram:
     src: site/img/funktionsweise.svg
     alt: >-
@@ -85,51 +78,38 @@ start:
 pricing:
   id: guthaben
   number: '04'
-  eyebrow: Guthaben
-  title: Prepaid-Guthaben für die KI-Funktionen.
+  eyebrow: Prepaid-Guthaben
+  title: Bezahlen nach Verbrauch – auch als In-App-Kauf.
   text: >-
-    Sie laden Guthaben auf und bezahlen nur, was Ihre Website verbraucht. Kein Abo, keine Grundgebühr, keine
-    Mindestlaufzeit.
-  tax_note: netto zzgl. USt.
-  # one entry per package id of app.paddle.packages; unknown ids are shown without title and text
-  packages:
-    prosearch_10: { title: Start, text: Zum Ausprobieren und für kleine Websites. }
-    prosearch_25: { title: Standard, text: Für Websites mit regelmäßigen Anfragen., highlight: Beliebt }
-    prosearch_50: { title: Plus, text: Für umfangreiche Websites und viele KI-Antworten. }
-  examples_title: Richtwerte
-  examples:
-    - 'Inhalte aufbereiten: Eine Website mit rund 35 Seiten kostet einmalig etwa 0,02 €. Unveränderte Inhalte werden nicht erneut berechnet.'
-    - '1 Mio. Anfragen zum Finden von Inhalten kosten etwa 3–4 €.'
-    - 'KI-Antworten: Die Kosten hängen vom Umfang der Antwort ab. Das Wallet zeigt die tatsächlichen Kosten und empfiehlt ein passendes Paket.'
-  notes:
-    - Das Guthaben verfällt nicht.
-    - Aufgeladen wird im Wallet der Erweiterung oder per API.
-    - Die Zahlung wickelt Paddle als Wiederverkäufer ab; Paddle stellt die Rechnung inklusive Umsatzsteuer aus.
-  terms: Es gelten unsere AGB.
+    Ziel ist, dass Sie beliebige Anwendungen mit KI-Funktionen entwickeln können, ohne sich um Abrechnung und
+    Infrastruktur zu kümmern. Sie laden Guthaben auf, jede Anfrage wird nach Verbrauch abgebucht.
+  points:
+    - title: In-App-Käufe möglich
+      text: >-
+        Der Kauf von Guthaben lässt sich direkt in Ihre Anwendung einbauen: Die API liefert den Link zum Checkout,
+        das Guthaben steht nach der Zahlung sofort bereit.
+    - title: Kein Abo
+      text: Keine Grundgebühr und keine Mindestlaufzeit. Aufgeladenes Guthaben verfällt nicht.
+    - title: Volle Kostenkontrolle
+      text: Guthaben, Verbrauch und Kosten sind jederzeit per API abrufbar; bei niedrigem Guthaben benachrichtigen wir Sie.
+    - title: Rechnung von Paddle
+      text: Unser Zahlungspartner Paddle verkauft das Guthaben als Wiederverkäufer und stellt die Rechnung inklusive Umsatzsteuer aus.
+  link: { label: Pakete und Preise ansehen, href: /prosearch#preise }
 
-faq:
-  id: faq
+reference:
+  id: prosearch
   number: '05'
-  eyebrow: Häufige Fragen
-  title: Gut zu wissen.
-  items:
-    - question: Was kaufe ich über Paddle?
-      answer: Ausschließlich Prepaid-Guthaben für den Dienst bluebot AI Cloud. Damit bezahlen Sie die Nutzung der KI-Funktionen bzw. der API.
-    - question: Für welche Systeme gibt es eine Erweiterung?
-      answer: Derzeit für Contao. Erweiterungen für weitere Systeme wie TYPO3 und WordPress sind geplant. Über die API lässt sich der Dienst in jede Anwendung einbinden.
-    - question: Kann die KI auf aktuelle Daten zugreifen, etwa Preise oder Lagerbestand?
-      answer: Ja, per Function Calling. Die KI erkennt, wann eine Frage aktuelle Daten braucht, und fragt dann eine von Ihnen hinterlegte Schnittstelle ab – nur lesend, mit geprüften Werten. Über die API können Sie Function Calling auch in eigenen Anwendungen nutzen.
-    - question: Verfällt mein Guthaben?
-      answer: Nein. Aufgeladenes Guthaben verfällt nicht und bleibt bis zum Verbrauch auf Ihrem Konto.
-    - question: Was passiert, wenn das Guthaben aufgebraucht ist?
-      answer: Die KI-Funktionen pausieren, Ihre Website funktioniert ohne Unterbrechung weiter. Wird das Guthaben knapp, erhalten Sie vorher eine Benachrichtigung.
-    - question: Wer stellt die Rechnung aus?
-      answer: Unser Zahlungspartner Paddle (Paddle.com Market Limited) verkauft das Guthaben als Wiederverkäufer, wickelt die Zahlung ab und stellt die Rechnung inklusive Umsatzsteuer aus.
-    - question: Wo werden die Daten verarbeitet?
-      answer: In Rechenzentren in der EU. Inhalte Ihrer Anfragen speichern oder protokollieren wir nicht. Details stehen in der Datenschutzerklärung.
-    - question: Brauche ich ein Abo?
-      answer: Nein. Es gibt keine Grundgebühr und keine Mindestlaufzeit. Sie laden nur auf, wenn Sie Guthaben brauchen.
+  eyebrow: Referenz
+  title: ProSearch – die KI-Suche für Websites.
+  paragraphs:
+    - >-
+      ProSearch ist eine Erweiterung für Content-Management-Systeme, die bluebot AI Cloud nutzt: Besucher finden Inhalte
+      nach ihrer Bedeutung, bekommen kurze Antworten mit Quellen und auf Wunsch aktuelle Daten aus einem Shop.
+    - >-
+      Guthaben wird direkt im Wallet der Erweiterung gekauft – ein Beispiel für einen In-App-Kauf. Derzeit gibt es
+      ProSearch für Contao, TYPO3 und WordPress sind geplant.
+  link: { label: 'ProSearch, Preise und FAQ', href: /prosearch }
 
 support:
   text: Fragen zu bluebot AI Cloud?
-  link: { label: Support kontaktieren, href: contact }
+  link: { label: Kontakt aufnehmen, href: contact }

@@ -12,7 +12,7 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * Public website of the service: start page (AI for websites + prepaid credit), /api and the legal pages.
+ * Public website of the service: start page (AI cloud as an API), /prosearch (reference with packages and FAQ), /api and the legal pages.
  * Texts: content/*.yaml; the packages come from the configuration, so the website shows what is charged.
  * The site only presents the product and its credit (Paddle does not support services).
  */
@@ -30,8 +30,15 @@ final class SiteController extends AbstractController
     #[Route('/', name: 'site_home', methods: ['GET', 'HEAD'])]
     public function home(): Response
     {
-        return $this->page('site/home.html.twig', [
-            'page' => $this->content->get('home'),
+        return $this->page('site/home.html.twig', ['page' => $this->content->get('home')]);
+    }
+
+    /** ProSearch as reference, with the packages (from the configuration, so the page shows what is charged) and the FAQ. */
+    #[Route('/prosearch', name: 'site_prosearch', methods: ['GET', 'HEAD'])]
+    public function prosearch(): Response
+    {
+        return $this->page('site/prosearch.html.twig', [
+            'page' => $this->content->get('prosearch'),
             'packages' => $this->packages->all(),
         ]);
     }

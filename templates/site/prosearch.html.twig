@@ -1,0 +1,94 @@
+{% extends 'site/base.html.twig' %}
+{% import 'site/_macros.html.twig' as m %}
+
+{# Page /prosearch: ProSearch as reference, packages and prices, FAQ. Texts: content/prosearch.yaml, packages: app.paddle.packages #}
+{% block title %}{{ page.title }} – {{ site.brand.name }}{% endblock %}
+{% block description %}{{ page.meta_description }}{% endblock %}
+{% block body_class %}page-prosearch{% endblock %}
+
+{% block body %}
+    {% set intro = page.intro %}
+    <section class="section page-intro" aria-labelledby="prosearch-title">
+        <div class="container split">
+            <div>
+                <header class="section-head" data-reveal>
+                    <p class="eyebrow">{{ intro.eyebrow }}</p>
+                    <h1 id="prosearch-title">{{ intro.title }}</h1>
+                    <p class="lead">{{ intro.lead }}</p>
+                </header>
+                <div class="prose" data-reveal>
+                    {% for paragraph in intro.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+                </div>
+            </div>
+            <ul class="checklist" role="list" data-reveal>
+                {% for item in intro.features %}<li>{{ item }}</li>{% endfor %}
+            </ul>
+        </div>
+        <div class="container">
+            <h2 class="page-intro__steps-title" data-reveal>{{ intro.steps_title }}</h2>
+            <ol class="cases cases--steps" role="list">
+                {% for step in intro.steps %}
+                    <li class="case" data-reveal>
+                        <span class="case__number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
+                        <h3 class="case__title">{{ step.title }}</h3>
+                        <p>{{ step.text }}</p>
+                    </li>
+                {% endfor %}
+            </ol>
+        </div>
+    </section>
+
+    {# Preise #}
+    {% set pricing = page.pricing %}
+    <section class="section section--alt" id="{{ pricing.id }}" aria-labelledby="{{ pricing.id }}-title">
+        <div class="container">
+            {{ m.section_head(pricing, pricing.id ~ '-title') }}
+
+            <ul class="plans" role="list">
+                {% for package in packages %}
+                    {% set info = pricing.packages[package.id] ?? {} %}
+                    <li class="plan{% if info.highlight is defined %} plan--highlight{% endif %}" data-reveal>
+                        {% if info.highlight is defined %}<span class="plan__badge">{{ info.highlight }}</span>{% endif %}
+                        {% if info.title is defined %}<h3 class="plan__title">{{ info.title }}</h3>{% endif %}
+                        <p class="plan__price">{{ package.amountEur }}&nbsp;€</p>
+                        <p class="plan__tax">{{ pricing.tax_note }}</p>
+                        {% if info.text is defined %}<p class="plan__text">{{ info.text }}</p>{% endif %}
+                    </li>
+                {% endfor %}
+            </ul>
+
+            <div class="pricing-info" data-reveal>
+                <div>
+                    <h3>{{ pricing.examples_title }}</h3>
+                    <ul>{% for item in pricing.examples %}<li>{{ item }}</li>{% endfor %}</ul>
+                </div>
+                <div>
+                    <ul>
+                        {% for item in pricing.notes %}<li>{{ item }}</li>{% endfor %}
+                        <li><a href="{{ path('site_agb') }}">{{ pricing.terms }}</a></li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    {# Gut zu wissen #}
+    {% set faq = page.faq %}
+    <section class="section" id="{{ faq.id }}" aria-labelledby="{{ faq.id }}-title">
+        <div class="container container--narrow">
+            {{ m.section_head(faq, faq.id ~ '-title') }}
+            <div class="faq">
+                {% for item in faq.items %}
+                    <details class="faq__item">
+                        <summary>{{ item.question }}</summary>
+                        <p>{{ item.answer }}</p>
+                    </details>
+                {% endfor %}
+            </div>
+            <p class="faq__support">
+                {{ page.support.text }}
+                <a href="{{ m.href(site, page.support.link.href) }}">{{ page.support.link.label }}</a>
+            </p>
+        </div>
+    </section>
+{% endblock %}

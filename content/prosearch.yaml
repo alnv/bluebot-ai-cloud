@@ -1,0 +1,91 @@
+# Page /prosearch: ProSearch (reference product built on bluebot AI Cloud) with packages, prices and FAQ.
+# Packages are NOT written here: they come from config/packages/app.yaml (app.paddle.packages),
+# so the page always shows the packages that are charged.
+title: ProSearch
+meta_description: >-
+  ProSearch: KI-Suche für Websites auf Basis von bluebot AI Cloud. Inhalte nach Bedeutung finden, Antworten mit Quellen,
+  Live-Daten per Function Calling. Prepaid-Guthaben ab 10 €, ohne Abo.
+
+intro:
+  eyebrow: Referenz
+  title: ProSearch – die KI-Suche für Websites.
+  lead: >-
+    ProSearch ist eine Erweiterung für Content-Management-Systeme. Sie verbindet Ihre Website mit bluebot AI Cloud:
+    Besucher finden Inhalte nach ihrer Bedeutung und bekommen kurze Antworten mit Quellen.
+  paragraphs:
+    - >-
+      Fragt jemand auf einer Theater-Website nach „Karten für Kinder“, findet die Suche auch die „Familienvorstellung“,
+      obwohl kein Wort übereinstimmt. Auf Wunsch steht darüber eine kurze Antwort mit Links zu den Quellen; in einem
+      Shop kommen aktuelle Preise und Größen per Function Calling dazu.
+    - >-
+      Derzeit gibt es ProSearch für Contao. Erweiterungen für TYPO3 und WordPress sind geplant. Guthaben kaufen Sie
+      direkt im Wallet der Erweiterung.
+  features:
+    - Inhalte nach Bedeutung finden, auch ohne das richtige Stichwort
+    - KI-Antworten mit Quellenangaben, auf Wunsch mit Bewertung per Daumen hoch/runter
+    - Seiten sowie PDF- und Office-Dateien Ihrer Website
+    - Live-Daten aus Ihrem Shop per Function Calling
+    - Sparsam – unveränderte Inhalte werden nie erneut berechnet, gleiche Fragen kommen aus dem Cache
+    - Ausfallsicher – ohne Guthaben oder bei einer Störung läuft die normale Suche weiter
+  steps_title: In vier Schritten startklar
+  steps:
+    - title: Erweiterung installieren
+      text: Die ProSearch-Erweiterung für Ihr Content-Management-System installieren und einrichten.
+    - title: Konto anlegen
+      text: Im Wallet der Erweiterung ein Konto anlegen und per E-Mail-Code bestätigen.
+    - title: Guthaben aufladen
+      text: Im Wallet ein Paket wählen und über unseren Zahlungspartner Paddle bezahlen. Das Guthaben steht sofort bereit.
+    - title: KI-Funktionen nutzen
+      text: Funktionen im Backend einschalten. Jede Nutzung wird vom Guthaben abgebucht.
+
+pricing:
+  id: preise
+  number: '01'
+  eyebrow: Preise
+  title: Prepaid-Guthaben für ProSearch.
+  text: >-
+    Sie laden Guthaben auf und bezahlen nur, was Ihre Website verbraucht. Kein Abo, keine Grundgebühr, keine
+    Mindestlaufzeit.
+  tax_note: netto zzgl. USt.
+  # one entry per package id of app.paddle.packages; unknown ids are shown without title and text
+  packages:
+    prosearch_10: { title: Start, text: Zum Ausprobieren und für kleine Websites. }
+    prosearch_25: { title: Standard, text: Für Websites mit regelmäßigen Anfragen., highlight: Beliebt }
+    prosearch_50: { title: Plus, text: Für umfangreiche Websites und viele KI-Antworten. }
+  examples_title: Richtwerte
+  examples:
+    - 'Inhalte aufbereiten: Eine Website mit rund 35 Seiten kostet einmalig etwa 0,02 €. Unveränderte Inhalte werden nicht erneut berechnet.'
+    - '1 Mio. Anfragen zum Finden von Inhalten kosten etwa 3–4 €.'
+    - 'KI-Antworten: Die Kosten hängen vom Umfang der Antwort ab. Das Wallet zeigt die tatsächlichen Kosten und empfiehlt ein passendes Paket.'
+  notes:
+    - Das Guthaben verfällt nicht.
+    - Aufgeladen wird im Wallet der Erweiterung oder per API.
+    - Die Zahlung wickelt Paddle als Wiederverkäufer ab; Paddle stellt die Rechnung inklusive Umsatzsteuer aus.
+  terms: Es gelten unsere AGB.
+
+faq:
+  id: faq
+  number: '02'
+  eyebrow: Gut zu wissen
+  title: Häufige Fragen.
+  items:
+    - question: Was kaufe ich über Paddle?
+      answer: Ausschließlich Prepaid-Guthaben für den Dienst bluebot AI Cloud. Damit bezahlen Sie die Nutzung der KI-Funktionen von ProSearch bzw. der API.
+    - question: Für welche Systeme gibt es ProSearch?
+      answer: Derzeit für Contao. Erweiterungen für weitere Systeme wie TYPO3 und WordPress sind geplant. Über die API lässt sich bluebot AI Cloud in jede Anwendung einbinden.
+    - question: Kann die KI auf aktuelle Daten zugreifen, etwa Preise oder Lagerbestand?
+      answer: Ja, per Function Calling. Die KI erkennt, wann eine Frage aktuelle Daten braucht, und fragt dann eine von Ihnen hinterlegte Schnittstelle ab – nur lesend, mit geprüften Werten.
+    - question: Verfällt mein Guthaben?
+      answer: Nein. Aufgeladenes Guthaben verfällt nicht und bleibt bis zum Verbrauch auf Ihrem Konto.
+    - question: Was passiert, wenn das Guthaben aufgebraucht ist?
+      answer: Die KI-Funktionen pausieren, Ihre Website funktioniert ohne Unterbrechung weiter. Wird das Guthaben knapp, erhalten Sie vorher eine Benachrichtigung.
+    - question: Wer stellt die Rechnung aus?
+      answer: Unser Zahlungspartner Paddle (Paddle.com Market Limited) verkauft das Guthaben als Wiederverkäufer, wickelt die Zahlung ab und stellt die Rechnung inklusive Umsatzsteuer aus.
+    - question: Wo werden die Daten verarbeitet?
+      answer: In Rechenzentren in der EU. Inhalte Ihrer Anfragen speichern oder protokollieren wir nicht. Details stehen in der Datenschutzerklärung.
+    - question: Brauche ich ein Abo?
+      answer: Nein. Es gibt keine Grundgebühr und keine Mindestlaufzeit. Sie laden nur auf, wenn Sie Guthaben brauchen.
+
+support:
+  text: Fragen zu ProSearch?
+  link: { label: Support kontaktieren, href: contact }

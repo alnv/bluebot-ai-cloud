@@ -2,7 +2,7 @@
 {% import 'site/_macros.html.twig' as m %}
 {% import 'site/_icons.html.twig' as i %}
 
-{# Start page: AI for websites, then the prepaid credit. Texts: content/home.yaml, packages: app.paddle.packages #}
+{# Start page: the AI cloud as an API, an example flow, the prepaid model, ProSearch as reference. Texts: content/home.yaml #}
 {% block body_class %}page-home{% endblock %}
 
 {% block body %}
@@ -18,11 +18,13 @@
                     <span class="gradient-text">{{ hero.title_accent }}</span>
                 </h1>
                 <p class="hero__text">{{ hero.text }}</p>
-                <p class="hero__claim">{{ hero.claim }}</p>
-                <div class="btn-row">
-                    <a class="btn" href="{{ m.href(site, hero.primary.href) }}">{{ hero.primary.label }}</a>
-                    <a class="btn btn--ghost" href="{{ m.href(site, hero.secondary.href) }}">{{ hero.secondary.label }}</a>
-                </div>
+                {% if hero.claim is defined %}<p class="hero__claim">{{ hero.claim }}</p>{% endif %}
+                {% if hero.primary is defined or hero.secondary is defined %}
+                    <div class="btn-row">
+                        {% if hero.primary is defined %}<a class="btn" href="{{ m.href(site, hero.primary.href) }}">{{ hero.primary.label }}</a>{% endif %}
+                        {% if hero.secondary is defined %}<a class="btn btn--ghost" href="{{ m.href(site, hero.secondary.href) }}">{{ hero.secondary.label }}</a>{% endif %}
+                    </div>
+                {% endif %}
             </div>
             {% include 'site/_robot.html.twig' %}
         </div>
@@ -38,9 +40,14 @@
                     {% for paragraph in product.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
                 </div>
             </div>
-            <ul class="checklist" role="list" data-reveal>
-                {% for item in product.points %}<li>{{ item }}</li>{% endfor %}
-            </ul>
+            <div data-reveal>
+                <ul class="checklist" role="list">
+                    {% for item in product.points %}<li>{{ item }}</li>{% endfor %}
+                </ul>
+                {% if product.link is defined %}
+                    <p class="section-link"><a class="btn btn--ghost" href="{{ m.href(site, product.link.href) }}">{{ product.link.label }}</a></p>
+                {% endif %}
+            </div>
         </div>
     </section>
 
@@ -61,78 +68,46 @@
         </div>
     </section>
 
-    {# So funktioniert's #}
-    {% set start = page.start %}
-    <section class="section" id="{{ start.id }}" aria-labelledby="{{ start.id }}-title">
+    {# So kann es funktionieren #}
+    {% set example = page.example %}
+    <section class="section" id="{{ example.id }}" aria-labelledby="{{ example.id }}-title">
         <div class="container">
-            {{ m.section_head(start, start.id ~ '-title') }}
-            <ol class="cases cases--steps" role="list">
-                {% for step in start.steps %}
-                    <li class="case" data-reveal>
-                        <span class="case__number" aria-hidden="true">{{ '%02d'|format(loop.index) }}</span>
-                        <h3 class="case__title">{{ step.title }}</h3>
-                        <p>{{ step.text }}</p>
-                    </li>
-                {% endfor %}
-            </ol>
-            {% if start.diagram is defined %}
-                <figure class="diagram" data-reveal>
-                    <div class="diagram__scroll">
-                        <img src="{{ asset(start.diagram.src) }}" width="1240" height="820" alt="{{ start.diagram.alt }}" loading="lazy" decoding="async">
-                    </div>
-                    {% if start.diagram.caption is defined %}<figcaption class="diagram__caption">{{ start.diagram.caption }}</figcaption>{% endif %}
-                </figure>
-            {% endif %}
+            {{ m.section_head(example, example.id ~ '-title') }}
+            <figure class="diagram" data-reveal>
+                <div class="diagram__scroll">
+                    <img src="{{ asset(example.diagram.src) }}" width="1240" height="820" alt="{{ example.diagram.alt }}" loading="lazy" decoding="async">
+                </div>
+                {% if example.diagram.caption is defined %}<figcaption class="diagram__caption">{{ example.diagram.caption }}</figcaption>{% endif %}
+            </figure>
         </div>
     </section>
 
-    {# Guthaben #}
+    {# Prepaid-Guthaben #}
     {% set pricing = page.pricing %}
     <section class="section section--alt" id="{{ pricing.id }}" aria-labelledby="{{ pricing.id }}-title">
         <div class="container">
             {{ m.section_head(pricing, pricing.id ~ '-title') }}
-
-            <ul class="plans" role="list">
-                {% for package in packages %}
-                    {% set info = pricing.packages[package.id] ?? {} %}
-                    <li class="plan{% if info.highlight is defined %} plan--highlight{% endif %}" data-reveal>
-                        {% if info.highlight is defined %}<span class="plan__badge">{{ info.highlight }}</span>{% endif %}
-                        {% if info.title is defined %}<h3 class="plan__title">{{ info.title }}</h3>{% endif %}
-                        <p class="plan__price">{{ package.amountEur }}&nbsp;€</p>
-                        <p class="plan__tax">{{ pricing.tax_note }}</p>
-                        {% if info.text is defined %}<p class="plan__text">{{ info.text }}</p>{% endif %}
+            <ul class="cards" role="list">
+                {% for point in pricing.points %}
+                    <li class="card" data-reveal>
+                        <h3 class="card__title">{{ point.title }}</h3>
+                        <p>{{ point.text }}</p>
                     </li>
                 {% endfor %}
             </ul>
-
-            <div class="pricing-info" data-reveal>
-                <div>
-                    <h3>{{ pricing.examples_title }}</h3>
-                    <ul>{% for item in pricing.examples %}<li>{{ item }}</li>{% endfor %}</ul>
-                </div>
-                <div>
-                    <ul>
-                        {% for item in pricing.notes %}<li>{{ item }}</li>{% endfor %}
-                        <li><a href="{{ path('site_agb') }}">{{ pricing.terms }}</a></li>
-                    </ul>
-                </div>
-            </div>
+            <p class="section-link" data-reveal><a class="btn" href="{{ m.href(site, pricing.link.href) }}">{{ pricing.link.label }}</a></p>
         </div>
     </section>
 
-    {# FAQ #}
-    {% set faq = page.faq %}
-    <section class="section" id="{{ faq.id }}" aria-labelledby="{{ faq.id }}-title">
+    {# Referenz ProSearch #}
+    {% set reference = page.reference %}
+    <section class="section" id="{{ reference.id }}" aria-labelledby="{{ reference.id }}-title">
         <div class="container container--narrow">
-            {{ m.section_head(faq, faq.id ~ '-title') }}
-            <div class="faq">
-                {% for item in faq.items %}
-                    <details class="faq__item">
-                        <summary>{{ item.question }}</summary>
-                        <p>{{ item.answer }}</p>
-                    </details>
-                {% endfor %}
+            {{ m.section_head(reference, reference.id ~ '-title') }}
+            <div class="prose" data-reveal>
+                {% for paragraph in reference.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
             </div>
+            <p class="section-link" data-reveal><a class="btn" href="{{ m.href(site, reference.link.href) }}">{{ reference.link.label }}</a></p>
             <p class="faq__support">
                 {{ page.support.text }}
                 <a href="{{ m.href(site, page.support.link.href) }}">{{ page.support.link.label }}</a>
