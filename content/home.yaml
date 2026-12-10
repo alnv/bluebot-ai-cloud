@@ -8,6 +8,7 @@ hero:
   text: >-
     bluebot AI Cloud stellt Ihnen künstliche Intelligenz als Schnittstelle bereit: Sprachmodelle, Embeddings für
     Vektordatenbanken und Function Calling – für Websites, Shops, Wissensdatenbanken und eigene Anwendungen.
+  primary: { label: Projekt anfragen, href: contact }
 
 product:
   id: produkt

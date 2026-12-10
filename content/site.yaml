@@ -22,13 +22,13 @@ nav:
   - { label: Funktionen, href: '#funktionen' }
   - { label: Beispiel, href: '#beispiel' }
 
-nav_cta: { label: Preise ansehen, href: /prosearch#preise }
+nav_cta: { label: Projekt anfragen, href: contact }
 skip_link: Zum Inhalt springen
 menu_open: Menü öffnen
 menu_close: Menü schließen
 
 footer:
-  text: 'bluebot AI Cloud – KI-Schnittstelle für Unternehmen, abgerechnet über Prepaid-Guthaben. Anbieter: Bluebot, Inhaber Alexander Naumov.'
+  text: 'bluebot AI Cloud · Inhaber Alexander Naumov'
   links:
     - { label: ProSearch, route: site_prosearch }
     - { label: API, route: site_api }

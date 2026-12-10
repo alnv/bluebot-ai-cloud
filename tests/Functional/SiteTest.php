@@ -18,7 +18,7 @@ final class SiteTest extends ApiTestCase
         self::assertSelectorTextContains('h1', 'Ihr Unternehmen');
         self::assertSelectorExists('#beispiel .diagram img');
         self::assertSelectorExists('a[href="/prosearch"]');
-        self::assertSelectorExists('a[href="/prosearch#preise"]');
+        self::assertSelectorExists('.hero a.btn[href^="mailto:"]');
         // prices and FAQ live on /prosearch
         self::assertSelectorNotExists('.plan__price');
         self::assertStringNotContainsString('gpt-oss', (string) $this->client->getResponse()->getContent());
