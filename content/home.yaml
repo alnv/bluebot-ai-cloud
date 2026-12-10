@@ -28,7 +28,6 @@ product:
   points:
     - Sprachmodelle, Embeddings und Function Calling über eine API
     - Für Websites, Shops, Wissensdatenbanken und eigene Apps
-    - Prepaid-Guthaben ohne Abo
     - Verarbeitung in Rechenzentren in der EU
   link: { label: Zur API-Dokumentation, href: /api }
 
