@@ -51,8 +51,8 @@ features:
       title: Seiten und Dokumente
       text: Berücksichtigt Seiten sowie PDF- und Office-Dateien Ihrer Website.
     - icon: flow
-      title: Sparsam im Verbrauch
-      text: Unveränderte Inhalte werden nie erneut berechnet, gleiche Fragen kommen aus dem Cache.
+      title: Live-Daten per Function Calling
+      text: Bei Bedarf fragt die KI Ihre eigenen Schnittstellen ab, etwa Preise, Größen oder Lagerbestand – nur lesend und geprüft.
     - icon: open
       title: Ausfallsicher
       text: Ist das Guthaben leer oder der Dienst nicht erreichbar, funktioniert Ihre Website wie gewohnt weiter.
@@ -74,6 +74,13 @@ start:
       text: Im Wallet ein Paket wählen und über unseren Zahlungspartner Paddle bezahlen. Das Guthaben steht sofort bereit.
     - title: KI-Funktionen nutzen
       text: Funktionen im Backend einschalten. Jede Nutzung wird vom Guthaben abgebucht.
+  # diagram below the steps (public/site/img/funktionsweise.svg)
+  diagram:
+    src: site/img/funktionsweise.svg
+    alt: >-
+      Ablauf einer Suchanfrage: Die Website startet gleichzeitig die Suche im Suchindex, eine KI-Antwort aus den
+      gefundenen Textabschnitten (RAG) und die Abfrage passender Datenquellen per Function Calling. Die Treffer
+      erscheinen sofort, KI-Antwort und Live-Daten folgen nach wenigen Sekunden.
 
 pricing:
   id: guthaben
@@ -110,6 +117,8 @@ faq:
       answer: Ausschließlich Prepaid-Guthaben für den Dienst bluebot AI Cloud. Damit bezahlen Sie die Nutzung der KI-Funktionen bzw. der API.
     - question: Für welche Systeme gibt es eine Erweiterung?
       answer: Derzeit für Contao. Erweiterungen für weitere Systeme wie TYPO3 und WordPress sind geplant. Über die API lässt sich der Dienst in jede Anwendung einbinden.
+    - question: Kann die KI auf aktuelle Daten zugreifen, etwa Preise oder Lagerbestand?
+      answer: Ja, per Function Calling. Die KI erkennt, wann eine Frage aktuelle Daten braucht, und fragt dann eine von Ihnen hinterlegte Schnittstelle ab – nur lesend, mit geprüften Werten. Über die API können Sie Function Calling auch in eigenen Anwendungen nutzen.
     - question: Verfällt mein Guthaben?
       answer: Nein. Aufgeladenes Guthaben verfällt nicht und bleibt bis zum Verbrauch auf Ihrem Konto.
     - question: Was passiert, wenn das Guthaben aufgebraucht ist?

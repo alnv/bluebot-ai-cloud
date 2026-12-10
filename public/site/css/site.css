@@ -128,6 +128,7 @@ main:focus {
 
 .btn {
     display: inline-flex;
+    white-space: nowrap;
     align-items: center;
     justify-content: center;
     min-height: 48px;
@@ -237,6 +238,7 @@ main:focus {
 
 .site-nav ul a {
     color: var(--muted);
+    white-space: nowrap;
     font-size: .95rem;
     text-decoration: none;
     transition: color .2s ease;
@@ -302,8 +304,8 @@ main:focus {
     transform: translateY(-6px) rotate(-45deg);
 }
 
-@media (max-width: 900px) {
-    /* without JS the navigation stays visible below the logo */
+@media (max-width: 1100px) {
+    /* the full navigation needs about 1100px; below that it moves into the menu (without JS it stays visible below the logo) */
     .js .nav-toggle {
         display: block;
     }
@@ -1752,4 +1754,33 @@ html:not(.js) .site-footer__links li:has(.link-button) {
         padding-bottom: 2px;
         border-bottom: 0;
     }
+}
+
+/* ---------------------------------------------------------------- diagram (How it works) */
+
+.diagram {
+    margin: 48px 0 0;
+}
+
+/* the diagram stays readable on phones: it keeps a minimum width and scrolls sideways */
+.diagram__scroll {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--bg-alt);
+    box-shadow: var(--shadow);
+    -webkit-overflow-scrolling: touch;
+}
+
+.diagram__scroll img {
+    width: 100%;
+    min-width: 760px;
+    height: auto;
+}
+
+.diagram__caption {
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: .95rem;
+    text-align: center;
 }

@@ -46,7 +46,7 @@
                 toggle.focus();
             }
         });
-        window.matchMedia('(min-width: 901px)').addEventListener('change', function (query) {
+        window.matchMedia('(min-width: 1101px)').addEventListener('change', function (query) {
             if (query.matches) {
                 setMenu(false);
             }

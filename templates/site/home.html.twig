@@ -75,6 +75,14 @@
                     </li>
                 {% endfor %}
             </ol>
+            {% if start.diagram is defined %}
+                <figure class="diagram" data-reveal>
+                    <div class="diagram__scroll">
+                        <img src="{{ asset(start.diagram.src) }}" width="1240" height="820" alt="{{ start.diagram.alt }}" loading="lazy" decoding="async">
+                    </div>
+                    {% if start.diagram.caption is defined %}<figcaption class="diagram__caption">{{ start.diagram.caption }}</figcaption>{% endif %}
+                </figure>
+            {% endif %}
         </div>
     </section>
 

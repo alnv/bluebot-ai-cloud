@@ -1,4 +1,7 @@
 framework:
+    # asset() adds ?v=<file modification time>, so changed CSS/JS/images are not taken from the browser cache
+    assets:
+        version_strategy: App\Asset\FileMtimeVersionStrategy
     secret: '%env(APP_SECRET)%'
     # Sessions are only used by the admin dashboard (/dashboard); the API firewalls are stateless.
     session:

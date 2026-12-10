@@ -2,7 +2,7 @@
 # No model names or per-model prices on the website: GET /v1/models lists the available models.
 title: API
 intro: >-
-  bluebot AI Cloud bietet eine OpenAI-kompatible Schnittstelle für Text und Embeddings. Vorhandene SDKs und Werkzeuge
+  bluebot AI Cloud bietet eine OpenAI-kompatible Schnittstelle für Text, Embeddings und Function Calling. Vorhandene SDKs und Werkzeuge
   funktionieren, wenn Sie Basis-URL und API-Key austauschen. Abgerechnet wird über Ihr Prepaid-Guthaben.
 
 sections:
@@ -14,9 +14,21 @@ sections:
         Bestätigung per E-Mail-Code erhalten Sie einen API-Key (sk_live_…). Er wird nur einmal angezeigt.
       - 'Jede Anfrage braucht den Header „Authorization: Bearer <API-Key>“. Anfragen werden nur bei ausreichendem Guthaben ausgeführt.'
 
+  - id: function-calling
+    title: Function Calling
+    paragraphs:
+      - >-
+        /v1/chat/completions unterstützt Function Calling im OpenAI-Format: Beschreiben Sie Ihre Funktionen im Feld
+        „tools“, das Modell antwortet bei Bedarf mit „tool_calls“ und den passenden Werten. Ihre Anwendung führt die
+        Funktion aus, etwa eine Abfrage Ihrer eigenen API, und schickt das Ergebnis als Nachricht mit der Rolle „tool“
+        zurück. Danach formuliert das Modell die Antwort.
+      - >-
+        So beantwortet die KI Fragen mit aktuellen Daten wie Preisen, Verfügbarkeiten oder Terminen. Die Daten
+        bleiben in Ihren Systemen; abgerechnet werden wie immer nur die Tokens.
+
 endpoints_title: Endpunkte
 endpoints:
-  - { method: POST, path: /v1/chat/completions, text: 'Textantworten, auch als Stream' }
+  - { method: POST, path: /v1/chat/completions, text: 'Textantworten, auch als Stream und mit Function Calling (tools)' }
   - { method: POST, path: /v1/embeddings, text: 'Vektoren, um Inhalte nach Bedeutung zu finden' }
   - { method: GET, path: /v1/models, text: Verfügbare Modelle (IDs für das Feld „model“) }
   - { method: GET, path: /api/v1/wallets, text: Guthaben }
