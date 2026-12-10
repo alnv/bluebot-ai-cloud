@@ -21,9 +21,6 @@ nav:
   - { label: Produkt, href: '#produkt' }
   - { label: Funktionen, href: '#funktionen' }
   - { label: Beispiel, href: '#beispiel' }
-  - { label: Guthaben, href: '#guthaben' }
-  - { label: ProSearch, href: /prosearch }
-  - { label: API, href: /api }
 
 nav_cta: { label: Preise ansehen, href: /prosearch#preise }
 skip_link: Zum Inhalt springen

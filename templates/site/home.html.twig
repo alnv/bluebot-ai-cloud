@@ -2,7 +2,7 @@
 {% import 'site/_macros.html.twig' as m %}
 {% import 'site/_icons.html.twig' as i %}
 
-{# Start page: the AI cloud as an API, an example flow, the prepaid model, ProSearch as reference. Texts: content/home.yaml #}
+{# Start page: the AI cloud as an API, an example flow, ProSearch as reference. Texts: content/home.yaml #}
 {% block body_class %}page-home{% endblock %}
 
 {% block body %}
@@ -79,23 +79,6 @@
                 </div>
                 {% if example.diagram.caption is defined %}<figcaption class="diagram__caption">{{ example.diagram.caption }}</figcaption>{% endif %}
             </figure>
-        </div>
-    </section>
-
-    {# Prepaid-Guthaben #}
-    {% set pricing = page.pricing %}
-    <section class="section section--alt" id="{{ pricing.id }}" aria-labelledby="{{ pricing.id }}-title">
-        <div class="container">
-            {{ m.section_head(pricing, pricing.id ~ '-title') }}
-            <ul class="cards" role="list">
-                {% for point in pricing.points %}
-                    <li class="card" data-reveal>
-                        <h3 class="card__title">{{ point.title }}</h3>
-                        <p>{{ point.text }}</p>
-                    </li>
-                {% endfor %}
-            </ul>
-            <p class="section-link" data-reveal><a class="btn" href="{{ m.href(site, pricing.link.href) }}">{{ pricing.link.label }}</a></p>
         </div>
     </section>
 

@@ -13,7 +13,7 @@ Kunden registrieren sich per API und laden über **Paddle** ein gemeinsames Prep
 Website“ mit den Guthaben-Paketen, `/api` (Kurzbeschreibung der Schnittstelle), `/impressum`, `/datenschutz`, `/agb`. Texte in
 `content/*.yaml` und `content/legal/*.yaml`, Templates in `templates/site/`, CSS/JS in `public/site/`
 (ohne Build-Schritt, strikte CSP ohne Inline-Skripte und -Styles). Die Pakete kommen aus `app.paddle.packages`,
-stehen also nie doppelt. Texte CMS-neutral halten (Contao ist die erste Erweiterung, TYPO3, WordPress usw. folgen) und
+stehen also nie doppelt. Texte CMS-neutral halten (Contao ist die erste Erweiterung; keine weiteren Systeme ankündigen) und
 keine Modellnamen nennen; `GET /v1/models` liefert sie. **Auf der Website nur das Produkt und das Guthaben
 beschreiben, keine Dienstleistungen** – Paddle unterstützt keine Dienstleistungen. `version` in `agb.yaml` und
 `datenschutz.yaml` muss zu `app.legal.terms_version` bzw. `privacy_version` passen. Admin-Login: `/login` (leitet auf

@@ -1,5 +1,5 @@
 # Start page of bluebot AI Cloud: the AI cloud as an API for companies (LLM, embeddings, function calling),
-# an example of how it can work, the prepaid model and ProSearch as reference.
+# an example of how it can work and ProSearch as reference.
 # Packages, prices and FAQ are on /prosearch (content/prosearch.yaml).
 hero:
   eyebrow: bluebot AI Cloud
@@ -8,7 +8,6 @@ hero:
   text: >-
     bluebot AI Cloud stellt Ihnen künstliche Intelligenz als Schnittstelle bereit: Sprachmodelle, Embeddings für
     Vektordatenbanken und Function Calling – für Websites, Shops, Wissensdatenbanken und eigene Anwendungen.
-    Abgerechnet wird über ein Prepaid-Guthaben, nur nach Verbrauch.
 
 product:
   id: produkt
@@ -25,8 +24,7 @@ product:
       ihrer Bedeutung finden, Fragen mit Quellen beantworten und aktuelle Daten wie Preise oder Lagerbestände
       einbeziehen.
     - >-
-      Wir stellen alles als API bereit, kompatibel zum OpenAI-Format. Bezahlt wird über ein Prepaid-Guthaben: kein Abo,
-      keine Grundgebühr, nur der tatsächliche Verbrauch.
+      Wir stellen alles als API bereit, kompatibel zum OpenAI-Format.
   points:
     - Sprachmodelle, Embeddings und Function Calling über eine API
     - Für Websites, Shops, Wissensdatenbanken und eigene Apps
@@ -75,30 +73,10 @@ example:
       gefundenen Textabschnitten (RAG) und die Abfrage passender Datenquellen per Function Calling. Die Treffer
       erscheinen sofort, KI-Antwort und Live-Daten folgen nach wenigen Sekunden.
 
-pricing:
-  id: guthaben
-  number: '04'
-  eyebrow: Prepaid-Guthaben
-  title: Bezahlen nach Verbrauch – auch als In-App-Kauf.
-  text: >-
-    Ziel ist, dass Sie beliebige Anwendungen mit KI-Funktionen entwickeln können, ohne sich um Abrechnung und
-    Infrastruktur zu kümmern. Sie laden Guthaben auf, jede Anfrage wird nach Verbrauch abgebucht.
-  points:
-    - title: In-App-Käufe möglich
-      text: >-
-        Der Kauf von Guthaben lässt sich direkt in Ihre Anwendung einbauen: Die API liefert den Link zum Checkout,
-        das Guthaben steht nach der Zahlung sofort bereit.
-    - title: Kein Abo
-      text: Keine Grundgebühr und keine Mindestlaufzeit. Aufgeladenes Guthaben verfällt nicht.
-    - title: Volle Kostenkontrolle
-      text: Guthaben, Verbrauch und Kosten sind jederzeit per API abrufbar; bei niedrigem Guthaben benachrichtigen wir Sie.
-    - title: Rechnung von Paddle
-      text: Unser Zahlungspartner Paddle verkauft das Guthaben als Wiederverkäufer und stellt die Rechnung inklusive Umsatzsteuer aus.
-  link: { label: Pakete und Preise ansehen, href: /prosearch#preise }
 
 reference:
   id: prosearch
-  number: '05'
+  number: '04'
   eyebrow: Referenz
   title: ProSearch – die KI-Suche für Websites.
   paragraphs:
@@ -107,7 +85,7 @@ reference:
       nach ihrer Bedeutung, bekommen kurze Antworten mit Quellen und auf Wunsch aktuelle Daten aus einem Shop.
     - >-
       Guthaben wird direkt im Wallet der Erweiterung gekauft – ein Beispiel für einen In-App-Kauf. Derzeit gibt es
-      ProSearch für Contao, TYPO3 und WordPress sind geplant.
+      ProSearch für Contao.
   link: { label: 'ProSearch, Preise und FAQ', href: /prosearch }
 
 support:

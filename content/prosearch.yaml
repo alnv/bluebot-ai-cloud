@@ -18,8 +18,7 @@ intro:
       obwohl kein Wort übereinstimmt. Auf Wunsch steht darüber eine kurze Antwort mit Links zu den Quellen; in einem
       Shop kommen aktuelle Preise und Größen per Function Calling dazu.
     - >-
-      Derzeit gibt es ProSearch für Contao. Erweiterungen für TYPO3 und WordPress sind geplant. Guthaben kaufen Sie
-      direkt im Wallet der Erweiterung.
+      Derzeit gibt es ProSearch für Contao. Guthaben kaufen Sie direkt im Wallet der Erweiterung.
   features:
     - Inhalte nach Bedeutung finden, auch ohne das richtige Stichwort
     - KI-Antworten mit Quellenangaben, auf Wunsch mit Bewertung per Daumen hoch/runter
@@ -72,7 +71,7 @@ faq:
     - question: Was kaufe ich über Paddle?
       answer: Ausschließlich Prepaid-Guthaben für den Dienst bluebot AI Cloud. Damit bezahlen Sie die Nutzung der KI-Funktionen von ProSearch bzw. der API.
     - question: Für welche Systeme gibt es ProSearch?
-      answer: Derzeit für Contao. Erweiterungen für weitere Systeme wie TYPO3 und WordPress sind geplant. Über die API lässt sich bluebot AI Cloud in jede Anwendung einbinden.
+      answer: Derzeit für Contao. Über die API lässt sich bluebot AI Cloud in jede Anwendung einbinden.
     - question: Kann die KI auf aktuelle Daten zugreifen, etwa Preise oder Lagerbestand?
       answer: Ja, per Function Calling. Die KI erkennt, wann eine Frage aktuelle Daten braucht, und fragt dann eine von Ihnen hinterlegte Schnittstelle ab – nur lesend, mit geprüften Werten.
     - question: Verfällt mein Guthaben?
