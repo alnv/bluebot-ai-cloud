@@ -1,0 +1,16 @@
+Hallo {{ name }},
+
+vielen Dank für Ihre Registrierung bei {{ app_name }}. Geben Sie diesen Code im Wallet Ihrer Erweiterung ein, um Ihr Konto zu bestätigen.
+
+Bestätigungscode (gültig {{ ttl_hours }} Stunden):
+
+{{ token }}
+
+1. Code kopieren und im Wallet in das Feld „Code aus der E-Mail“ einfügen.
+2. Auf „Bestätigen“ klicken. Ihre Zugangsdaten werden automatisch in der Erweiterung gespeichert.
+3. Guthaben aufladen und die KI-Funktionen im Backend einschalten.
+
+Bitte geben Sie den Code nicht weiter. Wir fragen Sie nie per E-Mail oder Telefon danach.
+
+Sie erhalten diese E-Mail, weil mit dieser Adresse ein Konto bei {{ app_name }} angelegt wurde. Waren Sie das nicht, ignorieren Sie die E-Mail einfach: Ohne Bestätigung wird kein Konto aktiv, die Daten werden automatisch gelöscht.
+{% include 'email/_footer.txt.twig' %}

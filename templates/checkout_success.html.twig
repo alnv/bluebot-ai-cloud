@@ -5,13 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex">
     <title>{{ app_name }} – Zahlung erfolgreich</title>
-    <style>body { font-family: system-ui, sans-serif; padding: 2rem 1rem; } main { max-width: 40rem; margin: 0 auto; }</style>
+    <link rel="icon" href="/site/img/favicon.svg" type="image/svg+xml">
+    {% include '_checkout_style.html.twig' %}
 </head>
 <body>
 <main>
+    {% include '_checkout_brand.html.twig' %}
     <h1>Vielen Dank!</h1>
-    <p>Ihre Zahlung wurde übermittelt. Das Guthaben wird gutgeschrieben, sobald Paddle die Zahlung bestätigt hat (in der Regel innerhalb weniger Sekunden).</p>
-    <p>Status prüfen: <code>GET /api/v1/topups</code></p>
+    <p>Ihre Zahlung wurde übermittelt. Das Guthaben wird gutgeschrieben, sobald Paddle die Zahlung bestätigt hat, in der Regel innerhalb weniger Sekunden.</p>
+    <p>Sie können dieses Fenster jetzt schließen. Das Wallet Ihrer Erweiterung zeigt die Gutschrift automatisch an.</p>
+    <p class="hint">Die Rechnung stellt unser Zahlungspartner Paddle aus und sendet sie an Ihre E-Mail-Adresse.</p>
 </main>
 </body>
 </html>

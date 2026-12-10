@@ -1,0 +1,63 @@
+{# Building blocks of the HTML e-mails (inline styles, colors as in public/site/css/site.css). #}
+
+{% macro p(text, muted) -%}
+    <p style="margin:0 0 16px;{% if muted|default(false) %}color:#4a5f78;font-size:14px;{% endif %}">{{ text }}</p>
+{%- endmacro %}
+
+{# rounded gradient button as on the website; bgcolor is the fallback for clients without gradients #}
+{% macro button(url, label) -%}
+    <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
+        <tr>
+            <td align="center" bgcolor="#0070c0" style="border-radius:999px;background:#0070c0;background-image:linear-gradient(to top,#011b40,#0070c0 55%,#00a0fe);">
+                <a href="{{ url }}" style="display:inline-block;padding:13px 28px;border-radius:999px;color:#ffffff;font-size:16px;font-weight:600;text-decoration:none;">{{ label }}</a>
+            </td>
+        </tr>
+    </table>
+{%- endmacro %}
+
+{# the code to copy: large, monospaced, breaks anywhere so it fits on phones #}
+{% macro code(token, caption) -%}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;">
+        <tr>
+            <td style="padding:18px 20px;background:#e6f4ff;border:1px dashed #0070c0;border-radius:12px;">
+                <p style="margin:0 0 6px;color:#4a5f78;font-size:13px;">{{ caption }}</p>
+                <p style="margin:0;font-family:ui-monospace,'SF Mono',Menlo,Consolas,monospace;font-size:17px;line-height:1.5;font-weight:600;color:#011b40;word-break:break-all;">{{ token }}</p>
+            </td>
+        </tr>
+    </table>
+{%- endmacro %}
+
+{# key/value rows, e.g. the current balance #}
+{% macro facts(rows) -%}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:8px 0 24px;border:1px solid #d5e5f2;border-radius:12px;">
+        {% for label, value in rows %}
+            <tr>
+                <td style="padding:12px 18px;color:#4a5f78;font-size:15px;{% if not loop.last %}border-bottom:1px solid #d5e5f2;{% endif %}">{{ label }}</td>
+                <td align="right" style="padding:12px 18px;font-size:16px;font-weight:700;color:#011b40;{% if not loop.last %}border-bottom:1px solid #d5e5f2;{% endif %}">{{ value }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+{%- endmacro %}
+
+{# highlighted note with a blue bar on the left #}
+{% macro note(text) -%}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">
+        <tr>
+            <td style="padding:14px 18px;background:#f2f8fd;border-left:4px solid #0070c0;border-radius:4px;font-size:15px;color:#011b40;">{{ text }}</td>
+        </tr>
+    </table>
+{%- endmacro %}
+
+{# numbered steps #}
+{% macro steps(items) -%}
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 20px;">
+        {% for item in items %}
+            <tr>
+                <td width="34" valign="top" style="padding:0 0 10px;">
+                    <span style="display:inline-block;width:24px;height:24px;line-height:24px;border-radius:999px;background:#e6f4ff;color:#0070c0;font-size:13px;font-weight:700;text-align:center;">{{ loop.index }}</span>
+                </td>
+                <td valign="top" style="padding:0 0 10px;font-size:15px;">{{ item }}</td>
+            </tr>
+        {% endfor %}
+    </table>
+{%- endmacro %}

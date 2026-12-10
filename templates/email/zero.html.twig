@@ -1,0 +1,18 @@
+{% extends 'email/_layout.html.twig' %}
+{% import 'email/_components.html.twig' as m %}
+{% set eyebrow = 'Guthaben' %}
+
+{% block preheader %}Die KI-Funktionen pausieren, Ihre Website läuft normal weiter.{% endblock %}
+{% block title %}Ihr Guthaben ist aufgebraucht{% endblock %}
+
+{% block body %}
+    {{ m.p('Hallo ' ~ name ~ ',') }}
+    {{ m.p('Ihr Guthaben bei ' ~ app_name ~ ' ist aufgebraucht.') }}
+    {{ m.note('Die KI-Funktionen pausieren, bis Sie aufladen. Ihre Website funktioniert ohne Unterbrechung weiter, Besucher finden Inhalte über die normale Suche.') }}
+    {{ m.p('Sobald Sie im Wallet Ihrer Erweiterung Guthaben aufladen, laufen die KI-Funktionen automatisch wieder an. Inhalte, die in der Zwischenzeit geändert wurden, werden dabei nachgeholt.') }}
+    {{ m.button(public_url ~ '/#guthaben', 'Pakete und Preise ansehen') }}
+{% endblock %}
+
+{% block reason %}
+    <p style="margin:0;">Sie erhalten diese Benachrichtigung, weil sie im Wallet Ihrer Erweiterung eingeschaltet ist. Sie können sie dort in den Einstellungen für Benachrichtigungen ausschalten.</p>
+{% endblock %}

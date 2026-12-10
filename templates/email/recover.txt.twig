@@ -1,0 +1,14 @@
+Hallo {{ name }},
+
+Sie möchten Ihr bestehendes Konto bei {{ app_name }} mit einer Website verbinden. Geben Sie dazu diesen Code im Wallet Ihrer Erweiterung ein.
+
+Code (gültig {{ ttl_hours }} {{ ttl_hours == 1 ? 'Stunde' : 'Stunden' }}):
+
+{{ token }}
+
+Nach der Eingabe werden neue Zugangsdaten automatisch in der Erweiterung gespeichert. Bereits verbundene Websites funktionieren unverändert weiter.
+
+Bitte geben Sie den Code nicht weiter. Wir fragen Sie nie per E-Mail oder Telefon danach.
+
+Sie erhalten diese E-Mail, weil für Ihr Konto ein Code angefordert wurde. Waren Sie das nicht, ignorieren Sie die E-Mail: Ohne den Code ändert sich an Ihrem Konto nichts.
+{% include 'email/_footer.txt.twig' %}

@@ -7,20 +7,20 @@
         <defs>
             <linearGradient id="robot-body" x1="0" y1="0" x2="0" y2="1">
                 <stop offset="0" stop-color="#ffffff"/>
-                <stop offset="1" stop-color="#e6edf7"/>
+                <stop offset="1" stop-color="#e3f0fa"/>
             </linearGradient>
             <linearGradient id="robot-accent" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stop-color="#0b2a5b"/>
-                <stop offset=".6" stop-color="#1d5fd1"/>
-                <stop offset="1" stop-color="#4f8ef7"/>
+                <stop offset="0" stop-color="#011b40"/>
+                <stop offset=".6" stop-color="#0070c0"/>
+                <stop offset="1" stop-color="#00a0fe"/>
             </linearGradient>
             <linearGradient id="robot-screen" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0" stop-color="#0f1b2d"/>
-                <stop offset="1" stop-color="#16325f"/>
+                <stop offset="0" stop-color="#011b40"/>
+                <stop offset="1" stop-color="#0a2c5c"/>
             </linearGradient>
             <radialGradient id="robot-glow">
-                <stop offset="0" stop-color="#4f8ef7" stop-opacity=".55"/>
-                <stop offset="1" stop-color="#4f8ef7" stop-opacity="0"/>
+                <stop offset="0" stop-color="#00a0fe" stop-opacity=".55"/>
+                <stop offset="1" stop-color="#00a0fe" stop-opacity="0"/>
             </radialGradient>
             <clipPath id="robot-screen-clip">
                 <rect x="132" y="112" width="136" height="84" rx="26"/>
@@ -28,73 +28,73 @@
         </defs>
 
         {# shadow on the ground, shrinks while the robot floats up #}
-        <ellipse class="robot__shadow" cx="200" cy="418" rx="92" ry="12" fill="#0f1b2d" opacity=".12"/>
+        <ellipse class="robot__shadow" cx="200" cy="418" rx="92" ry="12" fill="#011b40" opacity=".12"/>
 
         <g class="robot__float">
             {# orbiting data points #}
             <g class="robot__orbit">
-                <circle cx="200" cy="40" r="5" fill="#4f8ef7"/>
-                <circle cx="360" cy="230" r="4" fill="#1d5fd1"/>
-                <circle cx="40" cy="250" r="3.5" fill="#0b2a5b"/>
+                <circle cx="200" cy="40" r="5" fill="#00a0fe"/>
+                <circle cx="360" cy="230" r="4" fill="#0070c0"/>
+                <circle cx="40" cy="250" r="3.5" fill="#011b40"/>
             </g>
 
             {# antenna #}
-            <line x1="200" y1="60" x2="200" y2="88" stroke="#9fb3cf" stroke-width="4" stroke-linecap="round"/>
+            <line x1="200" y1="60" x2="200" y2="88" stroke="#95b5d0" stroke-width="4" stroke-linecap="round"/>
             <circle class="robot__antenna-glow" cx="200" cy="54" r="22" fill="url(#robot-glow)"/>
             <circle class="robot__antenna" cx="200" cy="54" r="8" fill="url(#robot-accent)"/>
 
             {# head #}
             <g class="robot__head">
-                <rect x="104" y="86" width="192" height="136" rx="44" fill="url(#robot-body)" stroke="#d3deec" stroke-width="2"/>
+                <rect x="104" y="86" width="192" height="136" rx="44" fill="url(#robot-body)" stroke="#d0e2f0" stroke-width="2"/>
                 <rect x="94" y="128" width="14" height="44" rx="7" fill="url(#robot-accent)"/>
                 <rect x="292" y="128" width="14" height="44" rx="7" fill="url(#robot-accent)"/>
 
                 {# face screen #}
                 <rect x="132" y="112" width="136" height="84" rx="26" fill="url(#robot-screen)"/>
                 <g clip-path="url(#robot-screen-clip)">
-                    <rect class="robot__scan" x="132" y="112" width="136" height="14" fill="#4f8ef7" opacity=".18"/>
+                    <rect class="robot__scan" x="132" y="112" width="136" height="14" fill="#00a0fe" opacity=".18"/>
                 </g>
                 <g class="robot__eyes">
                     <g class="robot__eye">
-                        <ellipse cx="172" cy="148" rx="15" ry="17" fill="#4f8ef7" opacity=".25"/>
-                        <circle class="robot__pupil" cx="172" cy="148" r="9" fill="#cfe0ff"/>
+                        <ellipse cx="172" cy="148" rx="15" ry="17" fill="#00a0fe" opacity=".25"/>
+                        <circle class="robot__pupil" cx="172" cy="148" r="9" fill="#cdeaff"/>
                     </g>
                     <g class="robot__eye">
-                        <ellipse cx="228" cy="148" rx="15" ry="17" fill="#4f8ef7" opacity=".25"/>
-                        <circle class="robot__pupil" cx="228" cy="148" r="9" fill="#cfe0ff"/>
+                        <ellipse cx="228" cy="148" rx="15" ry="17" fill="#00a0fe" opacity=".25"/>
+                        <circle class="robot__pupil" cx="228" cy="148" r="9" fill="#cdeaff"/>
                     </g>
                 </g>
-                <path class="robot__mouth" d="M182 176c11 7 25 7 36 0" fill="none" stroke="#7fb0ff" stroke-width="4" stroke-linecap="round"/>
+                <path class="robot__mouth" d="M182 176c11 7 25 7 36 0" fill="none" stroke="#60c9ff" stroke-width="4" stroke-linecap="round"/>
             </g>
 
             {# neck and body #}
-            <rect x="182" y="222" width="36" height="16" rx="6" fill="#c9d6e8"/>
-            <rect x="122" y="234" width="156" height="126" rx="38" fill="url(#robot-body)" stroke="#d3deec" stroke-width="2"/>
+            <rect x="182" y="222" width="36" height="16" rx="6" fill="#c5dbec"/>
+            <rect x="122" y="234" width="156" height="126" rx="38" fill="url(#robot-body)" stroke="#d0e2f0" stroke-width="2"/>
 
             {# chest panel: data bars "thinking" #}
-            <rect x="150" y="262" width="100" height="62" rx="16" fill="#f3f6fa" stroke="#dbe3ee" stroke-width="2"/>
+            <rect x="150" y="262" width="100" height="62" rx="16" fill="#f2f8fd" stroke="#d5e5f2" stroke-width="2"/>
             <g class="robot__bars">
                 <rect class="robot__bar" x="166" y="276" width="10" height="34" rx="5" fill="url(#robot-accent)"/>
                 <rect class="robot__bar" x="184" y="276" width="10" height="34" rx="5" fill="url(#robot-accent)"/>
                 <rect class="robot__bar" x="202" y="276" width="10" height="34" rx="5" fill="url(#robot-accent)"/>
                 <rect class="robot__bar" x="220" y="276" width="10" height="34" rx="5" fill="url(#robot-accent)"/>
             </g>
-            <circle class="robot__led" cx="200" cy="342" r="5" fill="#1d5fd1"/>
+            <circle class="robot__led" cx="200" cy="342" r="5" fill="#0070c0"/>
 
             {# arms: the right one waves #}
             <g class="robot__arm robot__arm--left">
-                <rect x="88" y="246" width="30" height="92" rx="15" fill="url(#robot-body)" stroke="#d3deec" stroke-width="2"/>
+                <rect x="88" y="246" width="30" height="92" rx="15" fill="url(#robot-body)" stroke="#d0e2f0" stroke-width="2"/>
                 <circle cx="103" cy="344" r="15" fill="url(#robot-accent)"/>
             </g>
             <g class="robot__arm robot__arm--right">
-                <rect x="282" y="246" width="30" height="92" rx="15" fill="url(#robot-body)" stroke="#d3deec" stroke-width="2"/>
+                <rect x="282" y="246" width="30" height="92" rx="15" fill="url(#robot-body)" stroke="#d0e2f0" stroke-width="2"/>
                 <circle cx="297" cy="344" r="15" fill="url(#robot-accent)"/>
             </g>
 
             {# hover jets #}
             <g class="robot__jets">
-                <path d="M170 362h20l-10 26z" fill="#4f8ef7" opacity=".5"/>
-                <path d="M210 362h20l-10 26z" fill="#4f8ef7" opacity=".5"/>
+                <path d="M170 362h20l-10 26z" fill="#00a0fe" opacity=".5"/>
+                <path d="M210 362h20l-10 26z" fill="#00a0fe" opacity=".5"/>
             </g>
         </g>
     </svg>

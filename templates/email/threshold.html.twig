@@ -1,0 +1,19 @@
+{% extends 'email/_layout.html.twig' %}
+{% import 'email/_components.html.twig' as m %}
+{% set eyebrow = 'Guthaben' %}
+
+{% block preheader %}Aktuelles Guthaben: {{ balance }}. Jetzt aufladen, damit die KI-Funktionen weiterlaufen.{% endblock %}
+{% block title %}{{ percent }} % Ihres Guthabens sind verbraucht{% endblock %}
+
+{% block body %}
+    {{ m.p('Hallo ' ~ name ~ ',') }}
+    {{ m.p('seit Ihrer letzten Aufladung haben Sie ' ~ percent ~ ' % Ihres Guthabens verbraucht.') }}
+    {{ m.facts({'Aktuelles Guthaben': balance}) }}
+    {{ m.p('Laden Sie rechtzeitig im Wallet Ihrer Erweiterung auf, damit die KI-Funktionen ohne Unterbrechung weiterlaufen. Das Wallet zeigt Ihren bisherigen Verbrauch und empfiehlt ein passendes Paket.') }}
+    {{ m.button(public_url ~ '/#guthaben', 'Pakete und Preise ansehen') }}
+    {{ m.p('Aufgeladenes Guthaben verfällt nicht. Ist es aufgebraucht, pausieren nur die KI-Funktionen – Ihre Website funktioniert weiter wie gewohnt.', true) }}
+{% endblock %}
+
+{% block reason %}
+    <p style="margin:0;">Sie erhalten diese Benachrichtigung, weil sie im Wallet Ihrer Erweiterung eingeschaltet ist. Schwelle und E-Mail-Adresse ändern Sie dort in den Einstellungen für Benachrichtigungen.</p>
+{% endblock %}

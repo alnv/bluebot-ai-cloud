@@ -42,7 +42,7 @@ final class RegistrationTest extends ApiTestCase
         self::assertNotEmpty($mails);
         $last = array_pop($mails);
         self::assertNotNull($last);
-        if (!preg_match('/"token": "([A-Za-z0-9_\-]+)"/', (string) $last->getTextBody(), $m)) {
+        if (!preg_match('/^([A-Za-z0-9_\-]{40,})$/m', (string) $last->getTextBody(), $m)) {
             self::fail('No token in e-mail.');
         }
 

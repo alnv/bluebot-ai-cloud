@@ -9,3 +9,7 @@ th[data-sort].sorted-desc::after { content: " ▼"; font-size: .7em; }
 .w-search { max-width: 24rem; }
 .w-status { max-width: 12rem; }
 .w-packages { max-width: 48rem; }
+/* bluebot brand colors (logo: navy #011b40, blue #00a0fe) */
+.navbar-brandbar { background: #011b40; }
+.navbar-brandbar .navbar-brand img { border-radius: 8px; }
+.btn-primary { --bs-btn-bg: #0070c0; --bs-btn-border-color: #0070c0; --bs-btn-hover-bg: #011b40; --bs-btn-hover-border-color: #011b40; --bs-btn-active-bg: #011b40; --bs-btn-active-border-color: #011b40; }

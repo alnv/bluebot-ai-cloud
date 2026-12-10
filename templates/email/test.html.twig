@@ -1,0 +1,21 @@
+{% extends 'email/_layout.html.twig' %}
+{% import 'email/_components.html.twig' as m %}
+{% set eyebrow = 'Benachrichtigungen' %}
+
+{% block preheader %}Benachrichtigungen kommen an dieser Adresse an.{% endblock %}
+{% block title %}Ihre Benachrichtigungen funktionieren{% endblock %}
+
+{% block body %}
+    {{ m.p('Hallo ' ~ name ~ ',') }}
+    {{ m.p('dies ist eine Testnachricht von ' ~ app_name ~ '. Benachrichtigungen zu Ihrem Konto kommen an dieser Adresse an.') }}
+    {{ m.p('Wir schreiben Ihnen, wenn …') }}
+    {{ m.steps([
+        'ein eingestellter Anteil Ihres Guthabens verbraucht ist, damit Sie rechtzeitig aufladen können,',
+        'Ihr Guthaben aufgebraucht ist (falls eingeschaltet).',
+    ]) }}
+    {{ m.p('Sie müssen nichts weiter tun.', true) }}
+{% endblock %}
+
+{% block reason %}
+    <p style="margin:0;">Sie erhalten diese E-Mail, weil im Wallet Ihrer Erweiterung eine Testbenachrichtigung angefordert wurde.</p>
+{% endblock %}

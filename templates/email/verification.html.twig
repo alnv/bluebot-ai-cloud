@@ -1,0 +1,22 @@
+{% extends 'email/_layout.html.twig' %}
+{% import 'email/_components.html.twig' as m %}
+{% set eyebrow = 'Registrierung' %}
+
+{% block preheader %}Ihr Bestätigungscode ist {{ ttl_hours }} Stunden gültig.{% endblock %}
+{% block title %}Bitte bestätigen Sie Ihre E-Mail-Adresse{% endblock %}
+
+{% block body %}
+    {{ m.p('Hallo ' ~ name ~ ',') }}
+    {{ m.p('vielen Dank für Ihre Registrierung bei ' ~ app_name ~ '. Geben Sie diesen Code im Wallet Ihrer Erweiterung ein, um Ihr Konto zu bestätigen:') }}
+    {{ m.code(token, 'Bestätigungscode · gültig ' ~ ttl_hours ~ ' Stunden') }}
+    {{ m.steps([
+        'Code kopieren und im Wallet in das Feld „Code aus der E-Mail“ einfügen.',
+        'Auf „Bestätigen“ klicken. Ihre Zugangsdaten werden automatisch in der Erweiterung gespeichert.',
+        'Guthaben aufladen und die KI-Funktionen im Backend einschalten.',
+    ]) }}
+    {{ m.p('Bitte geben Sie den Code nicht weiter. Wir fragen Sie nie per E-Mail oder Telefon danach.', true) }}
+{% endblock %}
+
+{% block reason %}
+    <p style="margin:0;">Sie erhalten diese E-Mail, weil mit dieser Adresse ein Konto bei {{ app_name }} angelegt wurde. Waren Sie das nicht, ignorieren Sie die E-Mail einfach: Ohne Bestätigung wird kein Konto aktiv, die Daten werden automatisch gelöscht.</p>
+{% endblock %}

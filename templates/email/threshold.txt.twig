@@ -1,0 +1,14 @@
+Hallo {{ name }},
+
+seit Ihrer letzten Aufladung haben Sie {{ percent }} % Ihres Guthabens verbraucht.
+
+Aktuelles Guthaben: {{ balance }}
+
+Laden Sie rechtzeitig im Wallet Ihrer Erweiterung auf, damit die KI-Funktionen ohne Unterbrechung weiterlaufen. Das Wallet zeigt Ihren bisherigen Verbrauch und empfiehlt ein passendes Paket.
+
+Pakete und Preise: {{ public_url }}/#guthaben
+
+Aufgeladenes Guthaben verfällt nicht. Ist es aufgebraucht, pausieren nur die KI-Funktionen – Ihre Website funktioniert weiter wie gewohnt.
+
+Sie erhalten diese Benachrichtigung, weil sie im Wallet Ihrer Erweiterung eingeschaltet ist. Schwelle und E-Mail-Adresse ändern Sie dort in den Einstellungen für Benachrichtigungen.
+{% include 'email/_footer.txt.twig' %}

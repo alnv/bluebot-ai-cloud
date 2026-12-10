@@ -1,0 +1,73 @@
+{#
+    HTML layout of all e-mails, in the design of the website (public/site/css/site.css).
+    Mail clients ignore <style> and external CSS in parts: tables and inline styles only, no SVG.
+    The logo is embedded in the mail (logo.png, cid), so it shows without loading remote images.
+    Every mail also has a plain-text part (*.txt.twig) with the same content.
+#}
+{%- set c = {
+    bg: '#f2f8fd', surface: '#ffffff', border: '#d5e5f2', text: '#011b40', muted: '#4a5f78',
+    blue: '#0070c0', blue_soft: '#e6f4ff', navy: '#011b40',
+    font: 'system-ui,-apple-system,\'Segoe UI\',Roboto,\'Helvetica Neue\',Arial,sans-serif',
+    mono: 'ui-monospace,\'SF Mono\',Menlo,Consolas,monospace',
+} -%}
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="color-scheme" content="light">
+    <meta name="supported-color-schemes" content="light">
+    <title>{{ subject }}</title>
+</head>
+<body style="margin:0;padding:0;background:{{ c.bg }};color:{{ c.text }};font-family:{{ c.font }};-webkit-font-smoothing:antialiased;">
+{# preview line shown in the inbox, hidden in the mail itself #}
+<div style="display:none;max-height:0;overflow:hidden;opacity:0;color:transparent;">{% block preheader %}{% endblock %}</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="background:{{ c.bg }};">
+    <tr>
+        <td align="center" style="padding:32px 16px;">
+            <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:600px;">
+                {# brand #}
+                <tr>
+                    <td style="padding:0 8px 20px;">
+                        <a href="{{ public_url }}/" style="text-decoration:none;color:{{ c.text }};font-size:20px;font-weight:700;letter-spacing:-0.01em;">
+                            <img src="{{ logo_src }}" width="36" height="36" alt="" style="display:inline-block;width:36px;height:36px;border:0;border-radius:10px;vertical-align:middle;">
+                            <span style="vertical-align:middle;">&nbsp;{{ app_name }}</span>
+                        </a>
+                    </td>
+                </tr>
+                {# card #}
+                <tr>
+                    <td style="background:{{ c.surface }};border:1px solid {{ c.border }};border-radius:18px;overflow:hidden;">
+                        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+                            <tr>
+                                <td style="padding:36px 36px 32px;font-size:16px;line-height:1.65;color:{{ c.text }};">
+                                    {% if eyebrow is defined %}<p style="margin:0 0 8px;color:{{ c.blue }};font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;">{{ eyebrow }}</p>{% endif %}
+                                    <h1 style="margin:0 0 20px;font-size:24px;line-height:1.3;font-weight:700;letter-spacing:-0.01em;color:{{ c.text }};">{% block title %}{% endblock %}</h1>
+                                    {% block body %}{% endblock %}
+                                </td>
+                            </tr>
+                        </table>
+                    </td>
+                </tr>
+                {# footer #}
+                <tr>
+                    <td style="padding:24px 8px 0;font-size:13px;line-height:1.6;color:{{ c.muted }};">
+                        {% block reason %}{% endblock %}
+                        <p style="margin:12px 0 0;">
+                            {{ app_name }} – KI-Funktionen für Websites, abgerechnet über Prepaid-Guthaben.<br>
+                            Anbieter: Bluebot, Inhaber Alexander Naumov, Schöllbronner Str. 37a, 76275 Ettlingen
+                        </p>
+                        <p style="margin:12px 0 0;">
+                            <a href="{{ public_url }}/" style="color:{{ c.muted }};">Website</a>&nbsp;·&nbsp;
+                            <a href="{{ public_url }}/impressum" style="color:{{ c.muted }};">Impressum</a>&nbsp;·&nbsp;
+                            <a href="{{ public_url }}/datenschutz" style="color:{{ c.muted }};">Datenschutz</a>&nbsp;·&nbsp;
+                            <a href="mailto:{{ support_email }}" style="color:{{ c.muted }};">Support</a>
+                        </p>
+                    </td>
+                </tr>
+            </table>
+        </td>
+    </tr>
+</table>
+</body>
+</html>

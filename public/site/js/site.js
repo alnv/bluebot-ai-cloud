@@ -199,7 +199,7 @@
                     var dy = p.y - q.y;
                     var distance = Math.sqrt(dx * dx + dy * dy);
                     if (distance < max) {
-                        context.strokeStyle = 'rgba(29, 95, 209,' + (1 - distance / max) * .22 + ')';
+                        context.strokeStyle = 'rgba(0, 112, 192,' + (1 - distance / max) * .22 + ')';
                         context.lineWidth = 1;
                         context.beginPath();
                         context.moveTo(p.x, p.y);
@@ -208,7 +208,7 @@
                     }
                 }
 
-                context.fillStyle = 'rgba(29, 95, 209, .55)';
+                context.fillStyle = 'rgba(0, 112, 192, .55)';
                 context.beginPath();
                 context.arc(p.x, p.y, 1.6, 0, Math.PI * 2);
                 context.fill();
