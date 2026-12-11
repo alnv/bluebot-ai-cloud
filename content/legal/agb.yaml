@@ -38,7 +38,7 @@ sections:
       - Fehlgeschlagene Anfragen, die auf eine Störung bei uns oder unseren Unterauftragnehmern zurückgehen, werden nicht berechnet.
       - Reicht das Guthaben nicht aus, werden weitere Anfragen abgelehnt, bis Guthaben aufgeladen wird.
       - Aufgeladenes Guthaben verfällt nicht. Eine Auszahlung von Guthaben ist ausgeschlossen, soweit gesetzlich nichts anderes vorgeschrieben ist.
-      - Preisänderungen gelten nur für künftigen Verbrauch und werden mindestens [30] Tage vorher angekündigt.
+      - Preisänderungen gelten nur für künftigen Verbrauch und werden mindestens 30 Tage vorher angekündigt.
 
   - heading: § 5 Zahlungsabwicklung
     paragraphs:
@@ -48,7 +48,6 @@ sections:
   - heading: § 6 Widerrufsrecht für Verbraucher
     paragraphs:
       - Verbrauchern steht ein gesetzliches Widerrufsrecht zu. Da der Kauf von Guthaben mit Paddle als Verkäufer zustande kommt, richten sich Widerrufsrecht und Widerrufsbelehrung nach den Käuferbedingungen von Paddle.
-      - '[Prüfen: Hinweise zum vorzeitigen Erlöschen des Widerrufsrechts bei digitalen Leistungen und Abstimmung mit Paddle.]'
 
   - heading: § 7 Pflichten des Kunden
     paragraphs:
@@ -76,8 +75,8 @@ sections:
   - heading: § 10 Laufzeit, Kündigung und Kontolöschung
     paragraphs:
       - Der Nutzungsvertrag läuft auf unbestimmte Zeit und kann vom Kunden jederzeit durch Löschung des Kundenkontos beendet werden.
-      - Wir können den Vertrag mit einer Frist von [4 Wochen] ordentlich kündigen. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.
-      - '[Prüfen: Mit der Löschung des Kundenkontos verfällt ein verbleibendes Guthaben. Für Verbraucher und bei Kündigung durch uns ist eine Erstattung des Restguthabens zu regeln.]'
+      - Wir können den Vertrag mit einer Frist von 4 Wochen ordentlich kündigen. Das Recht zur außerordentlichen Kündigung aus wichtigem Grund bleibt unberührt.
+      - Mit der Löschung des Kundenkontos verfällt ein verbleibendes Guthaben. Eine Auszahlung des Guthabens erfolgt nicht.
       - Abrechnungsrelevante Daten werden nach der Löschung für die gesetzlichen Aufbewahrungsfristen in pseudonymisierter Form aufbewahrt.
 
   - heading: § 11 Haftung
@@ -88,7 +87,7 @@ sections:
 
   - heading: § 12 Änderungen dieser AGB
     paragraphs:
-      - Wir können diese AGB mit Wirkung für die Zukunft ändern, soweit dies aus sachlichen Gründen erforderlich ist (z. B. geänderte Rechtslage, neue Leistungen) und den Kunden nicht unangemessen benachteiligt. Änderungen teilen wir mindestens [6 Wochen] vor ihrem Inkrafttreten per E-Mail mit.
+      - Wir können diese AGB mit Wirkung für die Zukunft ändern, soweit dies aus sachlichen Gründen erforderlich ist (z. B. geänderte Rechtslage, neue Leistungen) und den Kunden nicht unangemessen benachteiligt. Änderungen teilen wir mindestens 6 Wochen vor ihrem Inkrafttreten per E-Mail mit.
       - Widerspricht der Kunde nicht bis zum Inkrafttreten, gelten die Änderungen als angenommen. Auf diese Folge weisen wir in der Mitteilung gesondert hin. Im Fall des Widerspruchs können beide Seiten den Vertrag zum Zeitpunkt des Inkrafttretens kündigen.
 
   - heading: § 13 Schlussbestimmungen
