@@ -16,9 +16,11 @@
                     <h1 id="prosearch-title">{{ intro.title }}</h1>
                     <p class="lead">{{ intro.lead }}</p>
                 </header>
-                <div class="prose" data-reveal>
-                    {% for paragraph in intro.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
-                </div>
+                {% if intro.paragraphs is defined %}
+                    <div class="prose" data-reveal>
+                        {% for paragraph in intro.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+                    </div>
+                {% endif %}
                 {% if intro.partner is defined %}
                     <aside class="partner-note" data-reveal>
                         <p class="partner-note__label">{{ intro.partner.label }}</p>

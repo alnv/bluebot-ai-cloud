@@ -12,13 +12,6 @@ intro:
   lead: >-
     ProSearch ist eine Erweiterung für Content-Management-Systeme. Sie verbindet Ihre Website mit bluebot AI Cloud:
     Besucher finden Inhalte nach ihrer Bedeutung und bekommen kurze Antworten mit Quellen.
-  paragraphs:
-    - >-
-      Fragt jemand auf einer Theater-Website nach „Karten für Kinder“, findet die Suche auch die „Familienvorstellung“,
-      obwohl kein Wort übereinstimmt. Auf Wunsch steht darüber eine kurze Antwort mit Links zu den Quellen; in einem
-      Shop kommen aktuelle Preise und Größen per Function Calling dazu.
-    - >-
-      Derzeit gibt es ProSearch für Contao. Guthaben kaufen Sie direkt im Wallet der Erweiterung.
   partner:
     label: Partner
     text: ProSearch für Contao entsteht in Zusammenarbeit mit unserem Partner SINEOS.
@@ -53,7 +46,7 @@ pricing:
   # one entry per package id of app.paddle.packages; unknown ids are shown without title and text
   packages:
     prosearch_10: { title: Start, text: Zum Ausprobieren und für kleine Websites. }
-    prosearch_25: { title: Standard, text: Für Websites mit regelmäßigen Anfragen., highlight: Beliebt }
+    prosearch_25: { title: Standard, text: Für Websites mit regelmäßigen Anfragen. }
     prosearch_50: { title: Plus, text: Für umfangreiche Websites und viele KI-Antworten. }
   examples_title: Richtwerte
   examples:
