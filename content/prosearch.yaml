@@ -19,6 +19,10 @@ intro:
       Shop kommen aktuelle Preise und Größen per Function Calling dazu.
     - >-
       Derzeit gibt es ProSearch für Contao. Guthaben kaufen Sie direkt im Wallet der Erweiterung.
+  partner:
+    label: Partner
+    text: ProSearch für Contao entsteht in Zusammenarbeit mit unserem Partner SINEOS.
+    link: { label: ProSearch bei SINEOS ansehen, href: 'https://www.sineos.de/en/technologies-and-tools/cms-store-plugins/contao-search-pro' }
   features:
     - Inhalte nach Bedeutung finden, auch ohne das richtige Stichwort
     - KI-Antworten mit Quellenangaben, auf Wunsch mit Bewertung per Daumen hoch/runter

@@ -1806,3 +1806,29 @@ html:not(.js) .site-footer__links li:has(.link-button) {
     margin: 72px 0 28px;
     font-size: 1.5rem;
 }
+
+/* partner note on /prosearch */
+.partner-note {
+    margin-top: 28px;
+    padding: 18px 22px;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--blue);
+    border-radius: 12px;
+    background: #fff;
+}
+
+.partner-note p {
+    margin: 0 0 6px;
+}
+
+.partner-note__label {
+    font-family: var(--mono);
+    font-size: .75rem;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--muted);
+}
+
+.partner-note a {
+    font-weight: 600;
+}

@@ -19,6 +19,13 @@
                 <div class="prose" data-reveal>
                     {% for paragraph in intro.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
                 </div>
+                {% if intro.partner is defined %}
+                    <aside class="partner-note" data-reveal>
+                        <p class="partner-note__label">{{ intro.partner.label }}</p>
+                        <p>{{ intro.partner.text }}</p>
+                        <a href="{{ intro.partner.link.href }}" rel="noopener">{{ intro.partner.link.label }}</a>
+                    </aside>
+                {% endif %}
             </div>
             <ul class="checklist" role="list" data-reveal>
                 {% for item in intro.features %}<li>{{ item }}</li>{% endfor %}
